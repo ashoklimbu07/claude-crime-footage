@@ -1,0 +1,149 @@
+{
+ "_help": "CRIME FOOTAGE flow. Every skill and tool reads this. Lasting user preferences go here.",
+ "flow": "crime",
+ "niche": "real US crime / disappearance cases built around ONE real clip or photo (the thing caught on camera)",
+ "series": [
+  "CAUGHT ON CAMERA",
+  "THE LAST PHOTO",
+  "VANISHED"
+ ],
+ "voice": {
+  "narrator": "am_fenrir",
+  "speed": 0.95,
+  "fx": "storyteller",
+  "gap": 0.2,
+  "para_gap": 0.38,
+  "presets": {
+   "male": {
+    "voice": "am_fenrir",
+    "speed": 0.95,
+    "fx": "storyteller"
+   },
+   "female": {
+    "voice": "af_heart",
+    "speed": 0.95,
+    "fx": "storyteller"
+   }
+  },
+  "default_preset": "male"
+ },
+ "voice_seconds": [
+  65,
+  95
+ ],
+ "script": {
+  "style": "chilling.storiesss: date + age + name + what + where, then 'But a camera...', rewind, time order, a turn every ~10 s, stop on a cliffhanger",
+  "parts": 2,
+  "banned": [
+   "follow for",
+   "like and",
+   "subscribe",
+   "comment below",
+   "shocking",
+   "you won't believe"
+  ]
+ },
+ "video": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "ratio": "9:16",
+  "_help": "USER 2026-12-19: always 9:16 TikTok format. Checked by pipeline.py (draft canvas, shots, preview)."
+ },
+ "look": {
+  "evidence": "#F5C518",
+  "danger": "#E3211C",
+  "ink": "#15120E",
+  "max_board_hold_s": 6,
+  "captions": {
+   "max_words": 4,
+   "max_chars": 20,
+   "enabled": false,
+   "_help": "USER 2026-12-19: no captions from the agent, the user adds them by hand in CapCut"
+  },
+  "transition": {
+   "_help": "USER 2026-12-19: swoosh transitions from the CapCut favourites on every cut, each with a smooth sound. Favourites found: Left, Mix, Black Fade, Neon Scuffing",
+   "name": "Left",
+   "dur": 0.4,
+   "sfx": [
+    "capcut/cc_swish_whoosh.mp3",
+    "capcut/cc_fuwa_swipe.mp3"
+   ],
+   "sfx_db": -13
+  }
+ },
+ "sound": {
+  "voice_volume": 1.4,
+  "sfx_level": 0.6,
+  "music_under_voice_db": -20,
+  "music_gap_db": 5,
+  "max_sfx": 18,
+  "max_repeat": 3
+ },
+ "score": {
+  "min_pick": 80,
+  "trending": {
+   "demand": 30,
+   "news_heat": 20,
+   "footage": 30,
+   "twist": 20
+  },
+  "old": {
+   "proven_views": 30,
+   "few_recent_videos": 20,
+   "footage": 30,
+   "twist_or_anniversary": 20
+  },
+  "hard_fail": [
+   "central victim is a minor",
+   "no usable real clip or photo",
+   "only one source",
+   "named person not charged would look guilty"
+  ]
+ },
+ "footage": {
+  "source_order": [
+   "police / FBI / court release",
+   "US government public domain (USGS maps, NASA, FBI)",
+   "family or case website photo",
+   "licensed or Creative Commons",
+   "news clip, short, last resort"
+  ],
+  "min_real_items": 5,
+  "risk_labels": {
+   "low": "US federal / official release",
+   "medium": "family photo, re-upload of a police release",
+   "high": "news broadcast, documentary, agency photo"
+  }
+ },
+ "competitors_tiktok": [
+  "@chilling.storiesss",
+  "@mrdeepdive",
+  "@truecrimewken",
+  "@kurlyheadmarr"
+ ],
+ "topic_words": [
+  "missing",
+  "disappeared",
+  "vanished",
+  "surveillance",
+  "footage",
+  "caught",
+  "camera",
+  "cold case",
+  "dna",
+  "unsolved",
+  "photo",
+  "murder",
+  "killed",
+  "arrested"
+ ],
+ "platform": "TikTok",
+ "safe_zone": {
+  "_help": "px of a 1080x1920 frame that TikTok's own UI covers: no text there, no face or key object either",
+  "top": 150,
+  "bottom": 400,
+  "right": 130,
+  "left": 60
+ }
+}

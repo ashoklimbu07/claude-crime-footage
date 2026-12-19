@@ -1,0 +1,50 @@
+# /editor-crime <slug> - the main agent: voice + real footage -> edit file -> CapCut draft
+
+Read: `agent/FORMAT.md` section 2, `scripts/<slug>.md`, `media.json` notes, `work/media_sheet.jpg` (once), and the worked example `scripts/jennifer-kesse.edit.py`.
+Item kinds: first 15 lines of `tools/board/props.py`. Don't read other tool source unless a tool fails. `PY=.venv-media/Scripts/python`.
+
+## The look (from the user's editing guide)
+One investigation desk, one real camera moving over it. Photos, documents, maps, a phone, all lying on dark wood under a lamp. The camera pushes into a print
+and the print BECOMES the full-screen real clip, then we are back on the desk. Footage black-and-white or cold; **yellow = evidence, red = danger / the key mark**.
+- **One hero per line.** The thing the voice names is in the middle, sharp and lit; the rest dims by itself.
+- **On the word.** Every landing, circle, highlight, pin and cut sits on the spoken word that names it, never "around" it.
+- **Never still, never busy.** Slow drift always; a new framing every 2-4 s; no framing longer than 6 s. Vary: wide / close / tilted / flat, left / right.
+- **Show once.** Never the same fact in a document and as big text. 3-6 big texts per video, 1-4 words.
+- **Real first.** A full-screen real clip opens the video (frame 0 is already the striking one), and returns every 10-15 s. Aim for 35-60% of the time on real
+  moving footage (full screen or playing inside a print), never under 25%.
+
+## The hook (first ~8 s): the part that decides everything
+1. Is there a clip that is sharp at 9:16 AND has movement? Open on it, full screen, starting ON the movement.
+2. If not: open on the **hanging board**, camera already falling from frame 0 (pitch ~30 -> 14). Two or three photos in view joined by a red string that pulls across,
+   the bad-quality footage playing small INSIDE its print, a red circle landing on the key detail, then a swing up to the person's face on the words that name them.
+3. Then one big good-quality move if the story has a place: the satellite dive (copy `scripts/jennifer-kesse_scenes.py`, real USGS levels) on "in <city>".
+Never a flat still, a deep zoom into soft footage, or a split screen.
+
+## Cuts
+Every cut gets the user's favourite swoosh (`Left`) and a soft swoosh sound by itself. A clip with `item` (the push into its print) has no cut there: sound only. Let the desk camera ARRIVE during the clip (`lead` longer than the time left in
+the clip), so the desk is settled when we swoosh back. 7-12 cuts per video.
+
+## Stage storyboard
+1. Beat list for yourself: each line -> hero item -> camera -> mark or text -> sound. Repeats of one framing are only allowed as a deliberate echo.
+2. Lay out the desk: items near each other when the story moves between them, 150+ units apart, rot -5..5, none overlapping something shown earlier.
+   `$PY tools/board/render.py <slug> --layout`.
+3. Write `scripts/<slug>.edit.py`. 9:16 framing: portrait things fit .75-.9, landscape prints fit .8 (or 1.2-1.6 with `at` on the detail). Keep the hero
+   between 15% and 75% of the height: below that are captions and TikTok's buttons. Clip crop: `x` = where the person or object is, checked on a still.
+4. `$PY tools/board/check.py <slug>` until clean, then `$PY tools/board/render.py <slug> --sheet` and READ the sheet. Look at each tile:
+   does it show what is said? cut-off heads, marks beside their target, empty desk, two equal tiles in a row, unreadable document? Doubtful -> `--still <seconds>`. Fix, repeat.
+5. Something the kit can't show (a phone trace, a timeline, a figure on a street)? Max 3 per video: ask for it in your report (`SCENE NEEDED: name, seconds, words, what it shows`).
+   It comes back as `scene_<name>.mp4`: use it like footage, credit "Reconstruction".
+6. `pipeline.py check <slug> storyboard`. Report: beats in one line each, seconds real vs desk, doubts.
+
+## Sound (in the same file)
+Voice leads. A low investigative bed (`music/investigative`), 8-14 quiet effects besides the automatic swooshes: paper when a print lands, click on pins, camera shutter on photos,
+one impact on the hook turn and one on the last word. Max 3 uses of a file. No sound without a visible cause. Real audio (AUDIO): duck nothing under it, let the voice pause.
+
+## Stage editor (after the render)
+1. `$PY tools/capcut/make_draft.py <slug> --preview` -> fix every WARN (safe zone, clipping).
+2. Look at the preview: `bin/ffmpeg -v error -y -i projects/<slug>/output/<slug>.mp4 -vf "fps=1/2,scale=216:-2,tile=8x6" -frames:v 1 projects/<slug>/work/preview_sheet.jpg`. No captions (the user adds them): keep the band at 60-75% of the height calm for them. Title readable; credit top left on every real clip; end card.
+3. `$PY tools/capcut/make_draft.py <slug> --preview --draft "Crime - <Name> Part N"` (CapCut closed; refused -> stop and report "CapCut must be closed").
+4. `pipeline.py check <slug> editor`. Report: draft name, length, real seconds, anything you would still improve.
+
+## Never
+Fake headlines, stamps, tape, filler text · recreated footage shown as real · text outside the safe zone · a clip without a credit · the user's own CapCut tracks · `--force` without the user's word.

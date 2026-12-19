@@ -1,0 +1,49 @@
+{
+  "_help": "Main knobs. Per-machine overrides + secrets (freesound_token) go in config/settings.local.json (same shape, not shared).",
+  "capcut": {
+    "draft_roots": [
+      "%LOCALAPPDATA%/CapCut/User Data/Projects/com.lveditor.draft"
+    ],
+    "refuse_if_running": true
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "defaults": {
+    "photo_motion": "auto",
+    "motion_strength": 0.12,
+    "transition": "Dissolve",
+    "transition_dur": 0.5,
+    "text_style": "caption",
+    "fit": "cover"
+  },
+  "voice": {
+    "engine": "kokoro",
+    "_engine_options": "kokoro (free, local, CPU - D:/kokoro) | file (your own recording) | windows_sapi (scratch)",
+    "sapi_voice": "",
+    "rate": 0,
+    "kokoro": {
+      "dir": "D:/kokoro",
+      "narrator": "am_fenrir",
+      "speed": 0.95,
+      "gap": 0.24,
+      "para_gap": 0.45,
+      "sample_voices": [
+        "bm_george",
+        "bm_lewis",
+        "am_onyx",
+        "am_fenrir",
+        "am_michael",
+        "bm_daniel",
+        "am_adam",
+        "af_heart",
+        "bf_emma"
+      ],
+      "_help": "Default narrator = af_heart storyteller @0.95 news pace (user pick 2026-12-14); male = am_fenrir (flow presets). Flow overrides: config/flows/viral.json voice. Run with D:/kokoro/venv/Scripts/python.",
+      "fx": "storyteller",
+      "sample_speed": 0.9
+    }
+  }
+}

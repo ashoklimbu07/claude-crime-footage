@@ -1,0 +1,17 @@
+# Plan (updated 2026-12-19: approved by the user, first version BUILT)
+User decisions ("yes to all"): desk/map/phone scenes instead of cartoon characters · cliffhanger + part 2 · male voice am_fenrir ·
+1-2 short real 911/court audio moments allowed. Later the same day: always 9:16 TikTok; agents on Opus 5.5, high effort.
+
+## Flow
+research -> footage -> script -> GATE 1 -> voice -> storyboard (+ QA) -> GATE 2 -> render -> CapCut draft (+ QA).
+Details: `agent/skills/producer-crime.md`. Checks: `tools/producer/pipeline.py`. Formats: `agent/FORMAT.md`.
+
+## Built
+Desk engine + props + checker, cutout tool, footage tool with sources, animated scene kit, word-exact voice timing, CapCut builder + preview,
+pipeline, 6 agents, 6 skills, demo (Jennifer Kesse part 1).
+
+## Not tested / open
+- The agents have not run a whole video yet (the demo was made by hand with their tools): first real run = `/producer-crime`.
+- Real 911/court audio: supported by the tools, not used in the demo.
+- Agents on a cheaper model once the quality is set (research, footage first).
+- Part 2 of the demo: script draft only.

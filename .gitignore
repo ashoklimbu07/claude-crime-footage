@@ -1,0 +1,47 @@
+# Links to the sibling project
+.venv
+.venv/
+bin
+bin/
+__pycache__/
+*.pyc
+*.part
+
+# Local only: per-video work, downloaded reference videos, caches
+projects/
+scripts/
+reference/*/videos/
+research/**/cache/
+backups/
+config/settings.local.json
+.claude/settings.local.json
+
+# Media never goes to git
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+
+# Environments, models, caches
+.venv-media/
+library/models/
+library/cache/
+
+# Private, stays on this PC: research, competitor notes, CapCut samples taken from own drafts, machine paths
+CLAUDE.local.md
+research/**
+!research/.gitkeep
+reference/**
+!reference/README.md
+docs/BRAINSTORM.md
+library/capcut/
+*.jpg
+*.jpeg
+*.png
+*.log
+.env*
