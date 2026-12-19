@@ -45,3 +45,6 @@ library/capcut/
 *.png
 *.log
 .env*
+
+# The public example clip
+!docs/demo/*.mp4

@@ -9,6 +9,14 @@ You give an idea (or nothing). You get a **CapCut draft**: real footage, voiceov
 - Every fact and every clip keeps its source
 - Ends on a cliffhanger, with a part 2 script draft
 
+## Example
+
+[![Example video, click to play with sound](docs/demo/demo.gif)](docs/demo/demo.mp4)
+
+**[Play 28 seconds with sound](docs/demo/demo.mp4)**. This is the start of an 84 second demo about the 2006 disappearance of Jennifer Kesse.
+
+<sub>Photo and alert: FBI. Footage: Orlando Police Department. Maps: USGS. Music: "Ghost Story" by Kevin MacLeod, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).</sub>
+
 ## How it works
 
 ```mermaid
