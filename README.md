@@ -44,6 +44,7 @@ You approve **2 times** per video. The producer checks every step and sends fail
 | Editor | Camera moves, cuts, text, sound, CapCut draft |
 | Animator | Makes a small scene, only when footage can't show it |
 | QA | Checks the storyboard and the final video |
+| TikTok caption | Works on its own: writes the post description and 5 hashtags from the script and real search data |
 
 ## What you need
 
@@ -114,6 +115,7 @@ Open Claude Code in this folder and type:
 | A video on your idea | `/producer-crime <case name, link or sentence>` |
 | To continue one | `/producer-crime <video name>` |
 | To see progress | `/producer-crime status` |
+| The TikTok description + 5 hashtags | `/caption-tiktok-crime <video name>` |
 
 At each approval, answer "OK" or say what to change. **Close CapCut** before the draft is written. Then open the draft, add captions, export and post.
 
