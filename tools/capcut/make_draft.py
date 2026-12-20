@@ -258,7 +258,7 @@ def make_plan(slug):
     bed = music_bed(e, decode(vm), total, hits, work) if e.get("MUSIC") else None
     vlen = sf.info(str(vm)).duration
     tr = [dict(type="video", name="ai_video", clips=vclips),
-          dict(type="text", name="ai_title", clips=[dict(text="\n".join(title["lines"]), style="title", start=0, dur=round(story_end, 3), highlight=[title["red"]])]),
+          dict(type="text", name="ai_title", clips=[dict(text="\n".join(title["lines"]), style="title", start=0, dur=round(story_end - 1 / FPS, 3), highlight=[title["red"]])]),
           *([dict(type="text", name="ai_captions", clips=caps)] if caps else [])]
     tr += [dict(type="text", name=f"ai_text{i or ''}", clips=l) for i, l in enumerate(lanes(sorted(texts, key=lambda c: c["start"])))]
     tr += [dict(type="text", name="ai_credit", clips=credits)] if credits else []

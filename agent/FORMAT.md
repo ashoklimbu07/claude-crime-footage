@@ -11,12 +11,13 @@ Caption: one hook line + full name + city + 4-6 hashtags
 narrator: male
 ## Voiceover
 Only spoken words. Blank line = longer pause. No headings, no dashes.
+Hook -> main story with its ending -> last paragraph = one open question (the CTA).
 ## Facts (claim -> source)
 | Claim | Source |                (every claim in the voiceover, with its URL)
 ## Shots                          (written AFTER the footage: line -> media file -> REAL / DESK / SCENE)
-## Notes                          (what we leave out and why; wording limits)
+## Notes                          (what we leave out and why; wording limits; 2 runner-up questions; tip line if the case is open)
 ```
-Part 2 = `scripts/<slug>-part2.md`, same format, `Status: DRAFT`.
+One file = the whole story. No part 2 (`*-part2.md` files are from the old two-part format).
 
 ## 2. scripts/<slug>.edit.py (the edit; plain Python data). Copy the working example: `scripts/jennifer-kesse.edit.py`
 A **time** is seconds or a spoken phrase: `"every single frame"` (starts) · `"frame>"` (ends) · `"fence +0.4"` · `"her car #2"` (2nd time said).
@@ -25,7 +26,7 @@ A phrase spoken twice without `#n` is an error on purpose. `check.py` lists ever
 | Block | Entries |
 |---|---|
 | TITLE | `{"lines": [2 short lines], "red": "the red part"}` stays on top the whole video |
-| END, END_CARD | last moment (`"back to> +0.25"`), `{"text": "PART 2", "dur": 1.7}` |
+| END | last moment: `"END +1.2"` = the end of the voice + a moving hold for the question. `END_CARD` is the old two-part format: leave it out |
 | ITEMS | id -> dict(kind, x, y, w, rot, on) in desk units (1080 = one screen width). Kinds + args: top of `tools/board/props.py`. `on` = lands on the desk on that word; without it, it was always there. `video={"in": s, "dur": s, "at": phrase, "hold": True}` = footage plays inside the print |
 | MARKS | dict(item, kind=circle/highlight/line/route/paws/sketch/text, on, dur, ...) with u,v = 0..1 of the item |
 | PINS, STRINGS | dict(item, at=[u,v], on) · dict(a=[item,[u,v]], b=[item,[u,v]], on, dur) |

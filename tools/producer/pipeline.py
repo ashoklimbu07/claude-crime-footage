@@ -150,11 +150,21 @@ def c_script(slug):
     dom = {re.sub(r"^www\.", "", u) for u in re.findall(r"https?://([^/\s)|]+)", facts)}
     if len(rows) < 4 or len(dom) < 3:
         bad.append(f"{len(rows)} sourced facts from {len(dom)} sites: need 4+ rows, 3+ different sites")
-    if FLOW["script"]["parts"] == 2 and not slug.endswith("-part2"):
-        if vo.rstrip()[-1:] in ".!?":
-            warn.append("part 1 ends on a full stop: cut it on the cliffhanger")
-        if not rd(ROOT / "scripts" / f"{slug}-part2.md"):
-            bad.append(f"missing scripts/{slug}-part2.md (part 2 is written at the same time)")
+    if slug.endswith("-part2") or (ROOT / "scripts" / f"{slug}-part2.md").exists():
+        warn.append("old two-part format (a -part2 file exists): new stories are one complete video")
+    else:
+        q = sents[-1]
+        if not q.endswith("?"):
+            bad.append("the last line must be the CTA: one open question about this case")
+        else:
+            if re.match(r"(is|are|was|were|do|does|did|can|could|would|will|should|has|have|had)\b", q.lower()):
+                bad.append(f"the closing question can be answered with yes or no: {q}")
+            if not 5 <= len(q.split()) <= 18:
+                warn.append(f"closing question has {len(q.split())} words, want 6-16")
+            if len(re.split(r"\n\s*\n", vo.strip())[-1].split()) > len(q.split()):
+                warn.append("the closing question should be its own last paragraph")
+        if vo.count("?") > 1:
+            warn.append("more than one question: keep only the closing one")
     if re.search(r"\b(accused|charged|suspect)\b", low) and not re.search(r"police say|prosecutors say|allegedly|accused of|convicted|pleaded", low):
         bad.append("an accusation without 'police say / accused of / allegedly'")
     return bad, warn
@@ -217,6 +227,8 @@ def c_storyboard(slug):
         bad.append("the first full-screen real clip comes after 9 s: the strongest real clip opens the video")
     if not e.get("TITLE"):
         bad.append("no TITLE")
+    if e.get("END_CARD") and not slug.endswith("-part2") and not (ROOT / "scripts" / f"{slug}-part2.md").exists():
+        bad.append("END_CARD: one video tells the whole story, end on the picture of the closing question")
     return bad, warn
 
 

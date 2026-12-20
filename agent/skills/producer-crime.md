@@ -18,8 +18,8 @@ Argument = an existing slug -> continue it. Anything else = the user's idea: cri
 |---|---|---|
 | research | crime-researcher | writes `research/crime/ideas-<date>.md`. Nothing reaches 80 -> show the user the best 3 and let them choose. Then `$PIPE new <slug>` |
 | footage | crime-footage | downloads + `work/media_sheet.jpg`. Weak footage (no clip, no striking photo) -> go back to research with the runner-up, tell the user in one line |
-| script | crime-scriptwriter | after the footage, so it is written around clips we have. Part 1 + part 2 draft |
-| approve_script | **USER GATE 1** | show: title, the full voiceover, est. length, `media_sheet.jpg`, sources, risks (legal wording, footage risk labels). Ask "OK, or changes?" END YOUR TURN. On an explicit OK: `$PIPE approve <slug> script "<their words>"` |
+| script | crime-scriptwriter | after the footage, so it is written around clips we have. One complete story: hook, main story, open question. Never parts |
+| approve_script | **USER GATE 1** | show: title, the full voiceover (hook / story / question marked) + the 2 runner-up questions, est. length, `media_sheet.jpg`, sources, risks (legal wording, footage risk labels). Ask "OK, or changes?" END YOUR TURN. On an explicit OK: `$PIPE approve <slug> script "<their words>"` |
 | voice | you | `D:/kokoro/venv/Scripts/python tools/voice/kokoro_tts.py <slug>` then `$PY tools/voice/words.py <slug>`. Length outside the range -> scriptwriter |
 | storyboard | crime-editor (stage storyboard) | one edit file + `work/board_sheet.jpg`. If it asks for a scene -> crime-animator, then back to the same editor. Then crime-qa (stage storyboard); defects go back to the editor |
 | approve_storyboard | **USER GATE 2** | show `work/board_sheet.jpg`, one line per beat, seconds of real footage vs desk. END YOUR TURN. Changes -> same editor. On an explicit OK: `$PIPE approve <slug> storyboard "<their words>"` |
@@ -34,5 +34,6 @@ Argument = an existing slug -> continue it. Anything else = the user's idea: cri
 
 ## DONE (every stage passes)
 Add the story to `research/crime/covered.md`. Tell the user in <= 12 lines: draft name, preview path, length, seconds of real footage, footage risks,
-the `Caption:` line, what is in part 2, and: "check the levels, then export 1080x1920, 30 fps".
-Part 2: same loop with slug `<slug>-part2` (its media = the same project media copied by crime-footage, plus what is missing). Re-check every "still / now" fact first.
+the `Caption:` line, the closing question, and: "check the levels, then export 1080x1920, 30 fps".
+One video per story: never offer or write a part 2 unless the user asks for it. Re-check every "still / now" fact before posting.
+Stories that still have a `scripts/<slug>-part2.md` (before 2026-12-20) are the old format: leave them, unless the user wants one redone as a whole video.

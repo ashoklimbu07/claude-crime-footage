@@ -20,6 +20,15 @@ and the print BECOMES the full-screen real clip, then we are back on the desk. F
 3. Then one big good-quality move if the story has a place: the satellite dive (copy `scripts/jennifer-kesse_scenes.py`, real USGS levels) on "in <city>".
 Never a flat still, a deep zoom into soft footage, or a split screen.
 
+## The ending: story closed, then the question
+One video tells the whole story: no "PART 2" card, no end card at all (leave `END_CARD` out), no "to be continued", no cut in the middle of a sentence.
+1. **Closing line** (verdict / where the case stands): a calm, wide framing. The desk with the whole case on it, or the person's photo. Let it breathe ~0.4 s.
+2. **The question (CTA)**: push in on the ONE thing it asks about (the car, the glove, the second video), landing on its key word. Best is the real clip of that moment, playing again
+   full screen or inside its print: here a repeat is a deliberate echo. Two things compared = two prints next to each other on the desk.
+3. Optional: the core of the question as one key text, 1-4 words ("WHY COME BACK?"). Never the whole sentence, never a word the voice doesn't support.
+4. **Hold**: `END = "END +1.2"`. The picture keeps moving slowly, no fade, no black, so people have time to think and the loop back to the hook is clean.
+Never on screen: "comment", "like", "follow", "share", arrows, emoji, a fake comment box. Nothing that points at an uncharged person while the question is asked.
+
 ## Cuts
 Every cut gets the user's favourite swoosh (`Left`) and a soft swoosh sound by itself. A clip with `item` (the push into its print) has no cut there: sound only. Let the desk camera ARRIVE during the clip (`lead` longer than the time left in
 the clip), so the desk is settled when we swoosh back. 7-12 cuts per video.
@@ -38,13 +47,13 @@ the clip), so the desk is settled when we swoosh back. 7-12 cuts per video.
 
 ## Sound (in the same file)
 Voice leads. A low investigative bed (`music/investigative`), 8-14 quiet effects besides the automatic swooshes: paper when a print lands, click on pins, camera shutter on photos,
-one impact on the hook turn and one on the last word. Max 3 uses of a file. No sound without a visible cause. Real audio (AUDIO): duck nothing under it, let the voice pause.
+one impact on the hook turn and one on the twist. Under the question: no impact, the music drops a little or stays on one low note. Max 3 uses of a file. No sound without a visible cause. Real audio (AUDIO): duck nothing under it, let the voice pause.
 
 ## Stage editor (after the render)
 1. `$PY tools/capcut/make_draft.py <slug> --preview` -> fix every WARN (safe zone, clipping).
-2. Look at the preview: `bin/ffmpeg -v error -y -i projects/<slug>/output/<slug>.mp4 -vf "fps=1/2,scale=216:-2,tile=8x6" -frames:v 1 projects/<slug>/work/preview_sheet.jpg`. No captions (the user adds them): keep the band at 60-75% of the height calm for them. Title readable; credit top left on every real clip; end card.
-3. `$PY tools/capcut/make_draft.py <slug> --preview --draft "Crime - <Name> Part N"` (CapCut closed; refused -> stop and report "CapCut must be closed").
+2. Look at the preview: `bin/ffmpeg -v error -y -i projects/<slug>/output/<slug>.mp4 -vf "fps=1/2,scale=216:-2,tile=8x6" -frames:v 1 projects/<slug>/work/preview_sheet.jpg`. No captions (the user adds them): keep the band at 60-75% of the height calm for them. Title readable; credit top left on every real clip; the last frames show what the question asks about, still moving, no black frame.
+3. `$PY tools/capcut/make_draft.py <slug> --preview --draft "Crime - <Name>"` (CapCut closed; refused -> stop and report "CapCut must be closed").
 4. `pipeline.py check <slug> editor`. Report: draft name, length, real seconds, anything you would still improve.
 
 ## Never
-Fake headlines, stamps, tape, filler text · recreated footage shown as real · text outside the safe zone · a clip without a credit · the user's own CapCut tracks · `--force` without the user's word.
+A part 1 / part 2 split or end card · asking for comments, likes or follows · Fake headlines, stamps, tape, filler text · recreated footage shown as real · text outside the safe zone · a clip without a credit · the user's own CapCut tracks · `--force` without the user's word.

@@ -8,7 +8,8 @@ Only rules for THIS flow. Viral-flow look/animation rules do not apply here (e.g
 - Never show a recreation as real footage (competitors do; we don't). Animated scenes are credited "Reconstruction".
 ## Format (user 2026-12-19)
 - ALWAYS 9:16, 1080x1920, 30 fps, TikTok. No text, face or key object outside the safe zone (config `safe_zone`).
-- Cliffhanger ending; part 2 is written at the same time. Voice = am_fenrir.
+- (user 2026-12-20) ONE video = the whole story: hook -> main story with its ending -> CTA. No parts, no cliffhanger, no PART 2 card. Voice = am_fenrir.
+- (user 2026-12-20) CTA = one open question about a detail of the case that makes people want to answer. Never say "comment", like, follow or share.
 ## Edit
 - (user) HOOK: a real clip full screen only if it is GOOD QUALITY and moving; otherwise open on the hanging photo board with the camera already moving. Never a flat still, never a deep zoom into a bad clip.
 - (user) NO split screens.

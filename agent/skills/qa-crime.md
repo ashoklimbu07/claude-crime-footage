@@ -11,6 +11,8 @@ Check in this order:
 4. **Match**: each tile shows what is being said at that second; circles and highlights sit exactly on their target.
 5. **Phone and TikTok (9:16)**: readable at thumbnail size; nothing important in the top 150, bottom 400, right 130 px; no text over a face; title, texts and the credit (top left) don't collide. No captions is correct: the user adds them.
 6. **Rhythm**: no framing over 6 s, no two equal tiles in a row, real footage comes back every ~15 s.
-7. **Final only**: credit on every real clip, end card, no black or frozen frames, spelling.
+7. **Ending**: the story is complete in this one video (outcome or where the case stands today), no "part 2" in voice or on screen. The last line is ONE open question about a real detail of the case:
+   not yes/no, not generic, doesn't ask for comments/likes/follows, doesn't invite blame of an uncharged person. The picture shows what the question is about.
+8. **Final only**: credit on every real clip, no end card, the last second still moves, no black or frozen frames, spelling.
 
 Answer: first line `PASS` or `FAIL`, then max 12 numbered defects, worst first: `<second> - what is wrong - the concrete fix`. A taste remark is marked (taste) and never makes a FAIL.

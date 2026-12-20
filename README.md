@@ -7,7 +7,7 @@ You give an idea (or nothing). You get a **CapCut draft**: real footage, voiceov
 - Always 9:16, 1080x1920, 30 fps
 - Real photos, clips and documents on an "investigation desk" with a moving camera
 - Every fact and every clip keeps its source
-- Ends on a cliffhanger, with a part 2 script draft
+- One complete story per video: hook, main story, then an open question that makes people want to answer
 
 ## Example
 
@@ -23,7 +23,7 @@ You give an idea (or nothing). You get a **CapCut draft**: real footage, voiceov
 flowchart TD
     A["You: /producer-crime"] --> B["Researcher: finds and scores a story"]
     B --> C["Footage: downloads real clips, photos, documents"]
-    C --> D["Scriptwriter: part 1 + part 2 draft"]
+    C --> D["Scriptwriter: hook, whole story, open question"]
     D --> E{"You approve the script"}
     E --> F["Voice"]
     F --> G["Editor: plans every shot, QA checks it"]

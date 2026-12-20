@@ -32,13 +32,24 @@
   95
  ],
  "script": {
-  "style": "chilling.storiesss: date + age + name + what + where, then 'But a camera...', rewind, time order, a turn every ~10 s, stop on a cliffhanger",
-  "parts": 2,
+  "style": "chilling.storiesss: date + age + name + what + where, then 'But a camera...', rewind, time order, a turn every ~10 s, the real ending, then one open question. USER 2026-12-20: one complete video, no parts; the question never asks for comments",
+  "parts": 1,
   "banned": [
    "follow for",
    "like and",
    "subscribe",
    "comment below",
+   "in the comments",
+   "leave a comment",
+   "drop a comment",
+   "let me know",
+   "tell me",
+   "tell us",
+   "what do you think",
+   "part two",
+   "part 2",
+   "next video",
+   "to be continued",
    "shocking",
    "you won't believe"
   ]

@@ -2,6 +2,8 @@
 User decisions ("yes to all"): desk/map/phone scenes instead of cartoon characters · cliffhanger + part 2 · male voice am_fenrir ·
 1-2 short real 911/court audio moments allowed. Later the same day: always 9:16 TikTok; agents on Opus 5.5, high effort.
 
+**Changed by the user 2026-12-20:** no more cliffhanger + part 2. One video = the whole story: hook, main story, open question as CTA.
+
 ## Flow
 research -> footage -> script -> GATE 1 -> voice -> storyboard (+ QA) -> GATE 2 -> render -> CapCut draft (+ QA).
 Details: `agent/skills/producer-crime.md`. Checks: `tools/producer/pipeline.py`. Formats: `agent/FORMAT.md`.

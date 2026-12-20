@@ -22,12 +22,12 @@ No match or two matches: list the slugs and ask.
 ```
 <Line 1: full name + main phrase + the strangest real detail. Works alone: the feed shows only about the first 80 characters.>
 <Line 2: 1-2 short sentences: what happened, city and year, and the open question. Support phrases in natural words.>
-<Part 1: "Part 2 is next." only if scripts/<slug>-part2.md exists. Part 2, open case: the official tip line, if the script has it.>
+<Open case: the official tip line, if the script or its ## Notes has it. Otherwise leave this line out. Old two-part stories only (scripts/<slug>-part2.md exists), part 1: "Part 2 is next.">
 
 #five #hashtags #last #line #only
 ```
 - 120-400 characters with hashtags. Plain, calm, short sentences. A person wrote it: no keyword list, the main phrase once, no emoji, no long dash.
-- Don't give away the cliffhanger. No hype ("shocking", "chilling"), no "follow for more".
+- Don't give away the twist or the ending. Never ask for comments; the video's closing question may be echoed in other words. No hype ("shocking", "chilling"), no "follow for more".
 - Exactly 5 hashtags (TikTok's maximum), lower case, most specific first: 1 case name · 1-2 case type (`#missingperson` `#coldcase` `#unsolved`) ·
   1 what the video shows or place (`#caughtoncamera` `#orlando`) · `#truecrime`. Choose by fit first, then by views. No `#fyp`, `#viral`, or a tag that isn't true.
 - Truth as in the script: every fact is in `## Facts`; "police say / accused of" if not convicted; uncharged people never named or hinted at; minors never.
