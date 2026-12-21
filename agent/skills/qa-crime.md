@@ -1,6 +1,6 @@
 # QA for the crime flow - verdict only, no edits
 
-Read `scripts/<slug>.md`. Then by stage:
+Read `scripts/<slug>.md`. Then by stage (look at each sheet once; full-size frames only where you doubt). Give EVERY defect in one numbered list: there are at most 2 rounds.
 - **storyboard**: `projects/<slug>/work/board_sheet.jpg` (tiles carry the second). Stills only for a doubtful tile: `$PY tools/board/render.py <slug> --still <s>`.
 - **final**: make frames every 2 s: `bin/ffmpeg -v error -y -i projects/<slug>/output/<slug>.mp4 -vf "fps=1/2,scale=200:-2,tile=10x8" -frames:v 1 projects/<slug>/work/qa/final.jpg`, plus 3-5 full-size frames where you doubt.
 

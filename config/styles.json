@@ -76,5 +76,18 @@
   "font_file": "C:/Windows/Fonts/seguisb.ttf",
   "anim_in": null,
   "anim_out": null
+ },
+ "title_typewriter": {
+  "size": 11,
+  "color": "#FFFFFF",
+  "highlight_color": "#F5C518",
+  "bold": false,
+  "stroke": "#000000",
+  "stroke_width": 0.1,
+  "x": 0,
+  "y": 0.735,
+  "font_file": "C:/Windows/Fonts/courbd.ttf",
+  "anim_in": null,
+  "anim_out": null
  }
 }

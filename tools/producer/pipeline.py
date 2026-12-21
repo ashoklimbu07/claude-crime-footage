@@ -8,6 +8,11 @@
     $PY tools/producer/pipeline.py approve <slug> script|storyboard "<the user's words>"    ONLY after the user said so in chat
     $PY tools/producer/pipeline.py waive <slug> <stage> "<the user's words>"                ONLY when the user said to skip it
     $PY tools/producer/pipeline.py log <slug> "msg"   ·   list
+    $PY tools/producer/pipeline.py prep <slug> "<names + place>"   source video: comments + top-5 article dossier + competitor views, in parallel (~1-2 min, no model)
+    $PY tools/producer/pipeline.py start <slug> <stage>          before a stage starts (clock on; verify stops it and stores the minutes)
+    $PY tools/producer/pipeline.py spend <slug> <stage> <agent> <tokens> <duration_ms> [tool_uses]   after EVERY agent run (numbers from its
+                                                                 task notification "usage" line), retries, QA, animator, analyst, user changes too
+    $PY tools/producer/pipeline.py times <slug>  ·  times all    minutes + tokens per stage / every video (usage/<slug>.json)
 
 With a source video (projects/<slug>/source/, tools/media/source.py init) research = the angle file research/crime/angle-<slug>.md.
 Stages: research, footage, script, approve_script, voice, storyboard, approve_storyboard, render, editor.
@@ -55,6 +60,39 @@ def log(slug, msg):
     s = state(slug)
     s["log"].append(f"{time.strftime('%m-%d %H:%M')} {msg}")
     save(slug, s)
+
+
+# ------------------------------------------------------------------ usage: time + tokens of each video -> usage/<slug>.json (kept for later)
+USAGE = ROOT / "usage"
+
+
+def num(x):
+    """'120k' | '1.2m' | '98560' -> int."""
+    x = str(x).strip().lower().replace(",", "")
+    m = {"k": 1e3, "m": 1e6}.get(x[-1:], 1)
+    return int(float(x[:-1] if m != 1 else x) * m)
+
+
+def usage(slug):
+    return js(USAGE / f"{slug}.json", {"slug": slug, "created": time.strftime("%Y-%m-%d %H:%M"), "stages": {}, "gates": {}, "totals": {}})
+
+
+def usage_save(slug, u):
+    st = u["stages"].values()
+    runs = [r for x in st for r in x.get("runs", [])]
+    u["totals"] = dict(agent_runs=len(runs), tokens=sum(r.get("tokens", 0) for r in runs),
+                       agent_min=round(sum(r.get("min", 0) for r in runs), 1),
+                       stage_min=round(sum(x.get("min", 0) for x in st), 1),
+                       gate_wait_min=round(sum(g.get("wait_min", 0) for g in u["gates"].values()), 1),
+                       by_agent={})
+    for r in runs:
+        b = u["totals"]["by_agent"].setdefault(r["agent"], dict(runs=0, tokens=0, min=0.0))
+        b["runs"] += 1
+        b["tokens"] += r.get("tokens", 0)
+        b["min"] = round(b["min"] + r.get("min", 0), 1)
+    u["updated"] = time.strftime("%Y-%m-%d %H:%M")
+    USAGE.mkdir(exist_ok=True)
+    (USAGE / f"{slug}.json").write_text(json.dumps(u, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 def section(txt, name):
@@ -389,6 +427,26 @@ CHECK = dict(research=c_research, footage=c_footage, script=c_script, approve_sc
              storyboard=c_storyboard, approve_storyboard=lambda s: approved(s, "storyboard"), render=c_render, editor=c_editor)
 
 
+def prep(slug, query):
+    """The research a script can do: run the scrapers at the same time, write small files the researcher reads."""
+    w = pdir(slug) / "work"
+    w.mkdir(parents=True, exist_ok=True)
+    med, res = ROOT / ".venv-media" / "Scripts" / "python", ROOT / ".venv" / "Scripts" / "python"
+    jobs = {"comments -> work/source_comments.md": ([str(med), "tools/media/source.py", "comments", slug], None),
+            f"top 5 articles -> research/crime/dossiers/{slug}.md": ([str(res), "tools/research/web_dossier.py", query, "--slug", slug, "--max", "5"], None),
+            "competitor views -> work/prep_competitors.txt": ([str(res), "tools/research/competitors.py", query, f"{query} bodycam", "--shorts", "--n", "10", "--details", "5"], w / "prep_competitors.txt")}
+    t0, run_ = time.time(), {}
+    for name, (cmd, out) in jobs.items():
+        f = open(out, "w", encoding="utf-8") if out else subprocess.DEVNULL
+        run_[name] = (subprocess.Popen(cmd, cwd=ROOT, stdout=f, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace"), f)
+    for name, (p, f) in run_.items():
+        err = p.communicate()[1]
+        if f is not subprocess.DEVNULL:
+            f.close()
+        print(f"{'OK  ' if p.returncode == 0 else 'FAIL'} {name}" + ("" if p.returncode == 0 else f": {err.strip().splitlines()[-1:]}"))
+    log(slug, f"prep \"{query}\" ({(time.time() - t0) / 60:.1f} min)")
+
+
 def run(slug, st):
     w = state(slug)["waived"].get(st)
     if w:
@@ -429,9 +487,63 @@ def main():
                 break
         else:
             print("DONE: every stage passes")
+            u = usage(slug)
+            if u["stages"] and "done" not in u:
+                mp4 = pdir(slug) / "output" / f"{slug}.mp4"
+                u["done"] = time.strftime("%Y-%m-%d %H:%M:%S")
+                if mp4.exists():
+                    u["video_s"] = round(size(mp4)[1], 1)
+                usage_save(slug, u)
         news()
+    elif cmd == "prep":
+        if len(a) < 3:
+            sys.exit('prep <slug> "<names + place>"')
+        prep(slug, a[2])
+    elif cmd == "start":
+        s, u = state(slug), usage(slug)
+        for st in a[2:]:
+            s.setdefault("started", {})[st] = time.time()
+            if st.startswith("approve_"):                    # a user gate: clock runs until approve / waive
+                u["gates"].setdefault(st, {})["asked"] = time.strftime("%Y-%m-%d %H:%M:%S")
+            else:
+                u["stages"].setdefault(st, {}).setdefault("started", time.strftime("%Y-%m-%d %H:%M:%S"))
+        save(slug, s)
+        usage_save(slug, u)
+        log(slug, f"start {' '.join(a[2:])}")
+    elif cmd == "spend":
+        if len(a) < 6:
+            sys.exit("spend <slug> <stage> <agent> <tokens> <duration_ms> [tool_uses]")
+        u = usage(slug)
+        r = dict(agent=a[3], tokens=num(a[4]), min=round(num(a[5]) / 60000, 1), at=time.strftime("%Y-%m-%d %H:%M:%S"))
+        if len(a) > 6:
+            r["tool_uses"] = num(a[6])
+        u["stages"].setdefault(a[2], {}).setdefault("runs", []).append(r)
+        usage_save(slug, u)
+        print(f"usage {slug} {a[2]}: {a[3]} {r['tokens']:,} tokens, {r['min']} min | total {u['totals']['tokens']:,} tokens")
+    elif cmd == "times":
+        files = sorted(USAGE.glob("*.json")) if slug in (None, "all") else [USAGE / f"{slug}.json"]
+        for f in files:
+            u = js(f, None)
+            if not u:
+                print(f"{f.stem}: nothing tracked yet (usage/ starts with the next /producer-crime run)")
+                continue
+            print(f"== {u['slug']}  ({u.get('created')} -> {u.get('updated')})")
+            for st in STAGES + sorted(set(u["stages"]) - set(STAGES)):
+                x = u["stages"].get(st) or u["gates"].get(st)
+                if not x:
+                    continue
+                runs = x.get("runs", [])
+                tok = sum(r.get("tokens", 0) for r in runs)
+                mins = x.get("min", x.get("wait_min", 0))
+                print(f"  {st:18} {mins:6.1f} min  {tok:>10,} tokens  {len(runs)} agent run(s)  {x.get('result', '')}")
+            t = u["totals"]
+            print(f"  {'TOTAL':18} {t.get('stage_min', 0):6.1f} min  {t.get('tokens', 0):>10,} tokens  {t.get('agent_runs', 0)} agent run(s)"
+                  f"  + {t.get('gate_wait_min', 0)} min waiting for the user" + (f"  | video {u['video_s']} s" if u.get("video_s") else ""))
     elif cmd in ("check", "verify"):
-        stages, note = a[2:], ""
+        stages, note, tok = a[2:], "", ""
+        if "-k" in stages:
+            i = stages.index("-k")
+            tok, stages = stages[i + 1], stages[:i] + stages[i + 2:]
         if "-m" in stages:
             i = stages.index("-m")
             note, stages = stages[i + 1], stages[:i]
@@ -444,6 +556,17 @@ def main():
             if cmd == "verify":
                 s = state(slug)
                 s["attempts"][st] = s["attempts"].get(st, 0) + 1
+                t0 = s.get("started", {}).get(st)
+                u = usage(slug)
+                x = u["stages"].setdefault(st, {})
+                if t0:
+                    s.setdefault("timing", {})[st] = dict(min=round((time.time() - t0) / 60, 1), tokens=tok)
+                    x["min"] = s["timing"][st]["min"]                # wall clock from start to this verify (all attempts)
+                    note = f"({s['timing'][st]['min']} min{', ' + tok if tok else ''}) {note}"
+                if tok and not x.get("runs"):                        # old style -k: one run with that many tokens
+                    x.setdefault("runs", []).append(dict(agent=WHO.get(st, "?").split(" (")[0], tokens=num(tok), min=0))
+                x.update(attempts=s["attempts"][st], result=r, ended=time.strftime("%Y-%m-%d %H:%M:%S"))
+                usage_save(slug, u)
                 save(slug, s)
                 log(slug, f"{st} attempt {s['attempts'][st]}: {r} {'; '.join(bad)[:200]} {note}")
                 if r == "FAIL" and s["attempts"][st] >= 3:
@@ -464,6 +587,14 @@ def main():
                 sys.exit("only research and the two user gates can be waived; every other check must pass")
             s["waived"][a[2]] = dict(at=at, said=a[3])
         save(slug, s)
+        gate = "approve_" + a[2] if cmd == "approve" else a[2]
+        if gate.startswith("approve_"):
+            u = usage(slug)
+            g = u["gates"].setdefault(gate, {})
+            if g.get("asked") and "wait_min" not in g:
+                g["wait_min"] = round((time.time() - time.mktime(time.strptime(g["asked"], "%Y-%m-%d %H:%M:%S"))) / 60, 1)
+            g.update(answered=time.strftime("%Y-%m-%d %H:%M:%S"), how=cmd)
+            usage_save(slug, u)
         log(slug, f"{cmd} {a[2]}: \"{a[3]}\"")
         print(f"{cmd}d {a[2]} | {nxt(slug)}")
     elif cmd == "log":

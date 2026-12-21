@@ -27,7 +27,9 @@ A phrase spoken twice without `#n` is an error on purpose. `check.py` lists ever
 
 | Block | Entries |
 |---|---|
-| TITLE | `{"lines": [2 short lines], "red": "the red part"}` stays on top the whole video |
+| TITLE | `{"lines": [2 short lines], "red": "the red part", "style": "title_typewriter"}` stays on top the whole video (from the end of the hook card; the card has it drawn in) |
+| CUT_TRANSITIONS | `{time of the cut: "CapCut transition name"}` = another transition on that one cut (names: library/capcut/effects_index.md) |
+| BOARD | desk surface: `"oxblood"` \| `"slate"` \| `"steel"` \| `"cork"` (config `look.boards`); missing = old brown `"walnut"` |
 | END | last moment: `"END +1.2"` = the end of the voice + a moving hold for the question. `END_CARD` is the old two-part format: leave it out |
 | ITEMS | id -> dict(kind, x, y, w, rot, on) in desk units (1080 = one screen width). Kinds + args: top of `tools/board/props.py`. `on` = lands on the desk on that word; without it, it was always there. `video={"in": s, "dur": s, "at": phrase, "hold": True}` = footage plays inside the print |
 | MARKS | dict(item, kind=circle/highlight/line/route/paws/sketch/text, on, dur, ...) with u,v = 0..1 of the item |
@@ -35,6 +37,7 @@ A phrase spoken twice without `#n` is an error on purpose. `check.py` lists ever
 | CAMERA | dict(on, item, at=[u,v], fit= item width / screen width, pitch, roll, dur, lead, push, hero=[...]) in time order |
 | CLIPS, real voice | dict(real=2, x=.58) = the 2nd REAL line of the script, picture and voice in sync: `on`, `until`, `in` and `credit` come by themselves. `pad=[.2, .3]` = more picture before / after. `src="walk_blur.mp4"` = a piece made with `source.py blur`, still in sync. The sound is added automatically (track `ai_real`), never list it in AUDIO |
 | CLIPS, silent source | dict(src="SOURCE", **{"in": 125.4}, on=, until=, x=) = silent picture of the source video at that second. Items too: kind print + src="SOURCE" + video={..}. A still: `source.py frame` |
+| CLIPS, hook card | `frame="casefile", tag="CASE FILE  ·  TOWN, ST"`: the clip as a rounded 1:1 card on the BOARD, title in typewriter type above, credit inside (only the hook clips) |
 | CLIPS | full-screen real footage: dict(src, item, on, until, x= crop centre 0..1, y=[top, bottom], in=seconds or "sync", speed, credit, transition). With `item`, the camera pushes into that print and it becomes the clip. `name` labels the shot |
 | TEXTS | dict(text, style=stamp/name/key, on, until, hl) few words, shown once |
 | HL | only used if captions are ever switched on again (config `look.captions.enabled`, off: the user adds captions by hand) |

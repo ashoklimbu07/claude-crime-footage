@@ -107,7 +107,14 @@
     "capcut/cc_fuwa_swipe.mp3"
    ],
    "sfx_db": -13
-  }
+  },
+  "boards": [
+   "oxblood",
+   "slate",
+   "steel",
+   "cork"
+  ],
+  "_boards_help": "USER 2026-12-22: one board per video (BOARD in the edit file), not the same as the last video, never the old brown walnut. Hook card + typewriter title stay the same."
  },
  "sound": {
   "voice_volume": 1.4,

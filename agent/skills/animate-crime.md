@@ -2,6 +2,8 @@
 
 You get from the producer: scene name, seconds, the spoken words over it, what it must show. Tool + helpers: top of `tools/board/scene.py` (Canvas: line, circle, poly, text, person).
 Output: `scripts/<slug>_scenes.py` -> `raw-assets/media/scene_<name>.mp4`, always 1080x1920, 30 fps.
+**Speed + RAM:** you may start together with the voice and the editor. Write the scenes at once, but render only after `$PY tools/producer/pipeline.py check <slug> voice` passes
+(`sleep 30` and again), max 3 at a time, and never while `render.py` runs (12 GB PC).
 
 ## Look
 Near-black background, off-white thin lines, **yellow = evidence / the phone signal**, **red = danger / the last point**. One idea per scene. Same grain and light as the desk (automatic).

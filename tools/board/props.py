@@ -225,6 +225,56 @@ def paper_tex(it):
     return pad(paper_base(w, h, it.get("color", (235, 230, 216)), 41))
 
 
+def _finish(v, tint, floor, n):
+    rgb = np.clip(v, 0.05, 1.3)[..., None] * np.float32(tint) + np.float32(floor)
+    return np.dstack([np.clip(rgb, 0, 255), np.full((n, n), 255)]).astype(np.uint8)
+
+
+def oxblood_tex(size=2600, seed=21):
+    """Dark oxblood felt board (user pick 2026-12-22)."""
+    n, r = size, np.random.default_rng(seed)
+    fib = cv2.GaussianBlur(r.normal(0, 1, (n, n)).astype(np.float32), (0, 0), .8)
+    return _finish(0.55 + 0.08 * noise(n, n, 220, seed) + 0.10 * fib + 0.04 * noise(n, n, 18, seed + 3), (92, 22, 24), (10, 4, 4), n)
+
+
+def slate_tex(size=2600, seed=11):
+    """Charcoal slate evidence table with a faint red cast and fine scratches."""
+    n, r = size, np.random.default_rng(seed)
+    v = 0.5 + 0.10 * noise(n, n, 300, seed) + 0.06 * noise(n, n, 40, seed + 1) + 0.05 * r.normal(0, 1, (n, n)).astype(np.float32)
+    sc = np.zeros((n, n), np.float32)
+    for _ in range(260):
+        x, y = r.integers(0, n, 2)
+        a, L = r.uniform(-.4, .4), r.integers(40, 260)
+        cv2.line(sc, (int(x), int(y)), (int(x + L * np.cos(a)), int(y + L * np.sin(a))), float(r.uniform(.05, .14)), 1)
+    return _finish(v + cv2.GaussianBlur(sc, (0, 0), .7), (62, 50, 52), (10, 7, 8), n)
+
+
+def steel_tex(size=2600, seed=31):
+    """Brushed black steel table in panels."""
+    n, r = size, np.random.default_rng(seed)
+    v = 0.5 + 0.07 * cv2.blur(r.normal(0, 1, (n, n)).astype(np.float32), (121, 1)) * 4 + 0.08 * noise(n, n, 500, seed) + 0.03 * noise(n, n, 60, seed + 1)
+    gap = np.abs(np.mgrid[0:n, 0:n][0] % 650 - 2)
+    return _finish(v * (1 - 0.6 * np.exp(-(gap / 2.5) ** 2)), (58, 60, 64), (8, 8, 9), n)
+
+
+def cork_tex(size=2600, seed=41):
+    """Dark smoked cork pinboard: crumbs of cork in a deep red-brown."""
+    n, r = size, np.random.default_rng(seed)
+    crumbs = cv2.GaussianBlur(r.normal(0, 1, (n, n)).astype(np.float32), (0, 0), 2.2)
+    dots = (r.random((n, n)) > .985).astype(np.float32)
+    v = 0.52 + 0.20 * crumbs + 0.07 * noise(n, n, 260, seed) - 0.25 * cv2.GaussianBlur(dots, (0, 0), 1.5)
+    return _finish(v, (78, 44, 30), (9, 5, 4), n)
+
+
+BOARDS = {"oxblood": oxblood_tex, "slate": slate_tex, "steel": steel_tex, "cork": cork_tex, "walnut": None}   # walnut = desk_tex (old brown)
+
+
+def board_tex(name="walnut"):
+    if name not in BOARDS:
+        raise SystemExit(f"BOARD '{name}' unknown: one of {', '.join(BOARDS)}")
+    return (BOARDS[name] or desk_tex)()
+
+
 def desk_tex(size=2600, seed=3):
     """Dark walnut planks."""
     n = size

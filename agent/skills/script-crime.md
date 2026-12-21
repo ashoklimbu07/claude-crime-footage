@@ -2,8 +2,10 @@
 
 **One video = the whole story.** Never a part 1, a part 2, a cliffhanger, or "more in the next video".
 
-Read: `agent/FORMAT.md` section 1, `research/crime/angle-<slug>.md` + `work/source_transcript.md` (when there is a source video), `projects/<slug>/raw-assets/media/media.json`, look at `work/media_sheet.jpg` once, the dossier
+Read, each once and nothing else: `agent/FORMAT.md` section 1, `research/crime/angle-<slug>.md` + `work/source_transcript.md` (when there is a source video), `projects/<slug>/raw-assets/media/media.json`, look at `work/media_sheet.jpg` once, the dossier
 `research/crime/dossiers/<slug>.md`. Model for tone and rhythm only: `scripts/jennifer-kesse.md` (its cut-off ending is the OLD two-part format: do not copy it). Output: `scripts/<slug>.md`, one file.
+**Fast**: the research is done. You have no web access: every fact comes from the angle file or the dossier. A fact you need that is in neither = leave it out and say so in `## Notes`.
+Take the REAL lines from the angle file's `## Best moments` (they are already timed); `source.py words` only to trim them exactly. Write it in one go, run the check, fix, done: aim for 4-5 minutes.
 
 Feedback: if `insights/FEEDBACK.md` exists, read it. Rows with who = script come from our own results: follow them, also where they change the default shape below
 (never against `agent/LESSONS.md`, never at the cost of truth). Answer each in `## Notes`: `F1 done: <how>` or `F1 skipped: <why it can't work in this story>`.
@@ -57,7 +59,7 @@ Write 5 questions, keep the one you would answer yourself. Put the 2 runners-up 
 - Never an invented thought, motive, quote, sound or feeling. Never "she must have been terrified".
 - Not convicted = "police say", "accused of", "charged with". Cleared or uncharged people: not named, not hinted at (say what we left out in `## Notes`).
 - Unknown person in a video = "someone / they". Minors: never named; shown only blurred. Say "her children", nothing more than the story needs.
-- Anything with "still", "now", "today" must be checked this week.
+- Anything with "still", "now", "today" must have a dated row from this week in the angle file; otherwise say it with the date ("as of December 2026").
 
 ## Finish
 `pipeline.py check <slug> script` PASS, no warnings left unexplained. Then read it once as a stranger: would you stop at line 2? Does each paragraph make you want the next? Rewrite the weakest one.

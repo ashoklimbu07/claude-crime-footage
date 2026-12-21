@@ -45,6 +45,7 @@ class Scene:
         self.slug = slug
         self.work = ROOT / "projects" / slug / "work"
         e = load_edit(slug)
+        self.board = e.get("BOARD", "walnut")
         T = self.T = Times(slug)
         self.total = T(e.get("END", "END +1.2"))
         self.items, self.order = {}, []
@@ -92,13 +93,14 @@ class Scene:
     def desk_cached(self):
         """Desk texture pyramid, memory-mapped: all workers share one copy."""
         d = ROOT / "library" / "cache"
-        if not (d / "desk_0.npy").exists():
+        pre = "desk_" if self.board == "walnut" else f"desk_{self.board}_"      # BOARD in the edit file: walnut (old brown) | oxblood | slate | steel | cork
+        if not (d / f"{pre}0.npy").exists():
             d.mkdir(parents=True, exist_ok=True)
-            for i, lv in reversed(list(enumerate(E.pyramid(P.desk_tex())))):     # level 0 last = the pyramid is complete
-                tmp = d / f"desk_{i}.{os.getpid()}.npy"
+            for i, lv in reversed(list(enumerate(E.pyramid(P.board_tex(self.board))))):     # level 0 last = the pyramid is complete
+                tmp = d / f"{pre}{i}.{os.getpid()}.npy"
                 np.save(tmp, lv)
-                os.replace(tmp, d / f"desk_{i}.npy")
-        return [np.load(f, mmap_mode="r") for f in sorted(d.glob("desk_?.npy"))]
+                os.replace(tmp, d / f"{pre}{i}.npy")
+        return [np.load(f, mmap_mode="r") for f in sorted(d.glob(f"{pre}?.npy"))]
 
     # ---- item textures
     def build(self, it):
@@ -359,6 +361,9 @@ SEAM = 8
 
 def clip_frames(S, c, n, start=0.0):
     """Frames of a full-screen clip. "panels" = 2-3 real clips running at once, stacked (near full frame = sharp); else one 9:16 crop."""
+    if c.get("frame") == "casefile":
+        yield from casefile_frames(S, c, n, start)
+        return
     ps = c.get("panels") or [c]
     hs = [(E.H - SEAM * (len(ps) - 1)) // len(ps)] * len(ps)
     hs[-1] = E.H - SEAM * (len(ps) - 1) - sum(hs[:-1])
@@ -404,6 +409,43 @@ def clip_frames(S, c, n, start=0.0):
         if r[0] is not None:
             r[0].stdout.close()
             r[0].kill()
+
+
+def casefile_frames(S, c, n, start=0.0):
+    """Hook look (frame="casefile"): a 1:1 crop of the clip (rows y, centre x: the burned captions stay out) as a rounded card
+    on the case-file background, title in typewriter type above it, tag under it, credit inside the card (tools/board/hookframe.py)."""
+    import hookframe as HF
+    e = load_edit(S.slug)
+    bg, _ = HF.background(e["TITLE"], c.get("tag", ""), board=S.desk[0])
+    bg = bg.astype(np.float32)
+    m = HF.mask()
+    cr = HF.credit_layer(c.get("credit", ""))
+    sw, sh = src_size(c["src"])
+    y0, y1 = c.get("y", (0.0, 1.0))
+    side = min((y1 - y0) * sh, sw)
+    x0 = min(max(0, c.get("x", 0.5) * sw - side / 2), sw - side)
+    if side < HF.SIZE * 0.62:
+        print(f"WARN soft picture: {Path(c['src']).name} square crop is only {side:.0f}px for a {HF.SIZE}px card", flush=True)
+    g = c.get("grade", "none")
+    sp = c.get("speed", 1.0)
+    q = subprocess.Popen(decode_cmd(c["src"], c["in"] + start * sp, n / FPS * sp + 0.4, FPS / sp, HF.SIZE, HF.SIZE,
+                                    f"crop={int(side) // 2 * 2}:{int(side) // 2 * 2}:{int(x0)}:{int(y0 * sh)},"), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    im = np.zeros((HF.SIZE, HF.SIZE, 3), np.float32)
+    try:
+        for k in range(n):
+            b = q.stdout.read(HF.SIZE * HF.SIZE * 3)
+            if len(b) == HF.SIZE * HF.SIZE * 3:
+                im = np.asarray(P.grade(np.frombuffer(b, np.uint8).reshape(HF.SIZE, HF.SIZE, 3), g), np.float32) * c.get("gain", 1.07)
+            card = np.clip(im, 0, 255)
+            if cr:
+                card = card * (1 - cr[0]) + cr[1] * cr[0]
+            out = bg.copy()
+            win = out[HF.Y:HF.Y + HF.SIZE, HF.X:HF.X + HF.SIZE]
+            out[HF.Y:HF.Y + HF.SIZE, HF.X:HF.X + HF.SIZE] = win * (1 - m) + card * m
+            yield out
+    finally:
+        q.stdout.close()
+        q.kill()
 
 
 def _clip(a):

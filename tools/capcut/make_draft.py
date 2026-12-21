@@ -215,9 +215,11 @@ def make_plan(slug):
     # one swoosh transition on every cut (the user's CapCut favourite) + a soft swoosh sound whose peak sits on the cut
     X, cuts = FLOW["look"]["transition"], []
     own = {round(round(T(c["on"]) * FPS) / FPS, 3): c for c in e.get("CLIPS", [])}
+    cut_tr = {round(round(T(k) * FPS) / FPS, 3): v for k, v in e.get("CUT_TRANSITIONS", {}).items()}   # {time of the cut: "CapCut transition name"}
     for a, c in zip(vclips, vclips[1:]):
         o = own.get(round(c["start"], 3), {})
         name = o.get("transition", None if o.get("item") else X["name"])      # "item" = seamless push: sound only
+        name = cut_tr.get(round(c["start"], 3), name)
         if o.get("item"):
             cuts.append(c["start"])
         if name:
@@ -232,6 +234,7 @@ def make_plan(slug):
         vclips.append(dict(src=str(black), start=round(story_end, 4), dur=card["dur"], volume=0.0))
         total += card["dur"]
     title = e["TITLE"]
+    t_title = round(max([T(c["until"]) for c in e.get("CLIPS", []) if c.get("frame")] or [0]), 3)   # the hook card has the title drawn in
     texts = []
     for x in e.get("TEXTS", []):
         a, b = T(x["on"]), T(x["until"])
@@ -243,10 +246,12 @@ def make_plan(slug):
         texts.append(dict(text=card["text"], style="key", y=0.04, size=26, start=round(story_end + .08, 3), dur=round(card["dur"] - .08, 3),
                           highlight=[card["text"]], kf={"scale": [[0, 1.25], [0.12, 1.0], [card["dur"], 1.06]], "alpha": [[0, 0.0], [0.06, 1.0]]}))
     credits = []
-    for c in e.get("CLIPS", []):
+    for c in sorted(e.get("CLIPS", []), key=lambda c: T(c["on"])):      # time order: CLIPS may be appended out of order
+        if c.get("frame"):                                   # hook card: the credit is drawn inside the card
+            continue
         a, b = T(c["on"]), T(c["until"])
-        if credits and credits[-1]["text"] == c["credit"] and a - (credits[-1]["start"] + credits[-1]["dur"]) < 0.1:
-            credits[-1]["dur"] = round(b - credits[-1]["start"], 3)
+        if credits and credits[-1]["text"] == c["credit"] and -0.1 < a - (credits[-1]["start"] + credits[-1]["dur"]) < 0.1:
+            credits[-1]["dur"] = round(max(b, credits[-1]["start"] + credits[-1]["dur"]) - credits[-1]["start"], 3)
         else:
             credits.append(dict(text=c["credit"], style="credit", start=round(a, 3), dur=round(b - a, 3)))
     for c in credits:                                        # top left corner: left edge on the safe zone, whatever the length
@@ -264,7 +269,7 @@ def make_plan(slug):
     bed = music_bed(e, talk, total, hits, work) if e.get("MUSIC") else None
     vlen = sf.info(str(vm)).duration
     tr = [dict(type="video", name="ai_video", clips=vclips),
-          dict(type="text", name="ai_title", clips=[dict(text="\n".join(title["lines"]), style="title", start=0, dur=round(story_end - 1 / FPS, 3), highlight=[title["red"]])]),
+          dict(type="text", name="ai_title", clips=[dict(text="\n".join(title["lines"]), style=title.get("style", "title"), start=t_title, dur=round(story_end - 1 / FPS - t_title, 3), highlight=[title["red"]], **{k: title[k] for k in ("x", "y", "size") if k in title})]),
           *([dict(type="text", name="ai_captions", clips=caps)] if caps else [])]
     tr += [dict(type="text", name=f"ai_text{i or ''}", clips=l) for i, l in enumerate(lanes(sorted(texts, key=lambda c: c["start"])))]
     tr += [dict(type="text", name="ai_credit", clips=credits)] if credits else []

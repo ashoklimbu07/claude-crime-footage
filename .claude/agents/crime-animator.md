@@ -1,7 +1,7 @@
 ---
 name: crime-animator
 description: 'Crime flow animator. Makes the 0-8 animated scenes the desk kit cannot show (phone trace, timeline, faceless silhouette on a street), as 9:16 clips in the case-file palette. Used by /producer-crime when the edit needs them.'
-model: opus
+model: sonnet
 effort: high
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---

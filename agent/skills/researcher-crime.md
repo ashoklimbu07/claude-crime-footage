@@ -3,12 +3,18 @@
 **Did the user give a source video (`projects/<slug>/source/`)? Then do only "Source video" below.** No scoring, no scan: the user chose the story.
 
 ## Source video: what does it miss, and which angle is ours?
-Output: `research/crime/angle-<slug>.md` (format: `agent/FORMAT.md` section 5b). About 15 tool calls. `PY=.venv-media/Scripts/python`.
-1. Read `work/source_transcript.md` in full, once. `$PY tools/media/source.py comments <slug>`, then read `work/source_comments.md`.
-2. Facts: 3-5 WebSearches (names + place + "trial", "appeal", "sentenced", court opinion). Read the best local news and court pages. Every fact we may use gets a row.
+Output: `research/crime/angle-<slug>.md` (format: `agent/FORMAT.md` section 5b). Max ~12 tool calls, aim for 3-4 minutes. `PY=.venv-media/Scripts/python`.
+The producer already ran `pipeline.py prep` (scripts, no model). Read ONLY these, each once:
+`work/source_transcript.md` · `work/source_comments.md` · `research/crime/dossiers/<slug>.md` (top 5 articles, facts merged) · `work/prep_competitors.txt` (views of other videos on this case = what people watch).
+Missing one = run it yourself: `source.py comments <slug>` / `.venv/Scripts/python tools/research/web_dossier.py "<names + place>" --slug <slug> --max 5`.
+1. Never open the open web to "read around". Never read cache JSON.
+2. Facts: from the dossier. Only if the legal status (verdict, sentence, appeal) or a key fact has one source: max 2 WebSearches for a court or police page,
+   then re-run web_dossier with `--url <that page>` and read the new `.md`. Every fact we may use gets a row.
    The video, its description and the comments are never a source. Names in auto subtitles are often wrong: take the spelling from the news or the court.
+   Anything with "still / now / today" gets its date in the row: the scriptwriter has no web access.
 3. What it misses: facts left out, the ending it rushes, questions the comments ask that a source answers, claims our sources do not support (`DIFFERS`, and we don't use them).
 4. Comments: which details do people repeat (likes)? Those are the proof of what holds viewers. A theory of a commenter is never told as a fact.
+   Competitors: which titles and moments got the most views on this case? Name them under `## What the comments say` (the hook evidence).
 5. Three angles. Each = one clear idea that is NOT the order of the source video (his words against the evidence · one object · the last hour · the detail nobody explains).
    Pick the one with the strongest short clips, a turn every ~10 s and a real ending. An angle that needs an open child's face, a body or a guess is out.
 6. Best moments: 12-20 short pieces (1-5 s) with in-out times from the transcript: strong exact words, and silent pictures. Only raw police / court / 911 material:

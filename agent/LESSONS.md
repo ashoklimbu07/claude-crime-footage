@@ -17,6 +17,7 @@ Only rules for THIS flow. Viral-flow look/animation rules do not apply here (e.g
 - (user 2026-12-21) FAST pacing, this is TikTok, not YouTube: something new on screen every 1.5-3 s, no framing over 4 s, no dead air, every sentence moves the story.
 - (user) HOOK: a real clip full screen only if it is GOOD QUALITY and moving; otherwise open on the hanging photo board with the camera already moving. Never a flat still, never a deep zoom into a bad clip.
 - (user) NO split screens.
+- (user 2026-12-22) Hook = the case-file card (rounded 1:1 clip, yellow frame, typewriter title with tape) on the video's BOARD. Every video a different board from `look.boards`, never brown.
 - (user) NO captions from the agent: the user makes them by hand. Title, stamps, names and key words stay.
 - (user) Source credit = small, top left corner.
 - (user) Every cut = a swoosh transition from the user's CapCut favourites (Left) + a smooth swoosh sound on the cut (both added automatically).

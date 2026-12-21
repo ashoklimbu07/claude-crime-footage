@@ -2,11 +2,15 @@
 
 Read: `agent/FORMAT.md` section 2, `scripts/<slug>.md`, `research/crime/angle-<slug>.md` (Best moments, when there is a source video), `media.json` notes, `work/media_sheet.jpg` (once), and the worked example `scripts/jennifer-kesse.edit.py`.
 Item kinds: first 15 lines of `tools/board/props.py`. Don't read other tool source unless a tool fails. `PY=.venv-media/Scripts/python`.
+**Speed (storyboard):** you start while the voice is still being made. Plan the beats and prints from the script's `## Shots` at once; before you need word times,
+run `$PY tools/producer/pipeline.py check <slug> voice` and wait (`sleep 30`, then again) until it passes. A QA defect list comes as ONE list: fix all of it in one round.
 
 Feedback: if `insights/FEEDBACK.md` exists, read it. Rows with who = editor come from our own results: follow them, also where they change the defaults below (never against
 `agent/LESSONS.md`). Answer each in the docstring of the edit file: `F2 done: <how>` or `F2 skipped: <why>`.
 
 ## The look (from the user's editing guide)
+- **BOARD** (user 2026-12-22): the desk surface, one per video, from config `look.boards` (oxblood felt, slate, steel, cork; never the old brown walnut).
+  Pick the one that fits the story; never the same as the previous video (look at the last `scripts/*.edit.py`). The hook card lies on the same board.
 One investigation desk, one real camera moving over it. Photos, documents, maps, a phone, all lying on dark wood under a lamp. The camera pushes into a print
 and the print BECOMES the full-screen real clip, then we are back on the desk. Footage black-and-white or cold; **yellow = evidence, red = danger / the key mark**.
 - **One hero per line.** The thing the voice names is in the middle, sharp and lit; the rest dims by itself.
@@ -28,7 +32,11 @@ and the print BECOMES the full-screen real clip, then we are back on the desk. F
 - No body, no blood, no wound: also not at the edge of a crop.
 
 ## The hook (first ~8 s): the part that decides everything
-1. Is there a clip that is sharp at 9:16 AND has movement? Open on it, full screen, starting ON the movement.
+0. (user 2026-12-22) **Case-file hook card**: the opening real clips (the first ~5 s) get `frame="casefile", tag="CASE FILE  ·  <TOWN>, <STATE>"`:
+   a 1:1 crop (burned captions out) as a rounded card with a yellow frame, lying on the video's BOARD; the title above in typewriter type,
+   its red line on yellow tape; credit inside the card. Same card and font every video; only the board changes. TITLE gets `"style": "title_typewriter"`.
+   Check the first, middle and last frame of each card: the square shows more of the picture than a 9:16 crop (children's faces!).
+1. Is there a clip that is sharp at 9:16 AND has movement? Open on it, starting ON the movement.
 2. If not: open on the **hanging board**, camera already falling from frame 0 (pitch ~30 -> 14). Two or three photos in view joined by a red string that pulls across,
    the bad-quality footage playing small INSIDE its print, a red circle landing on the key detail, then a swing up to the person's face on the words that name them.
 3. Then one big good-quality move if the story has a place: the satellite dive (copy `scripts/jennifer-kesse_scenes.py`, real USGS levels) on "in <city>".

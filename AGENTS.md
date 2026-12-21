@@ -33,6 +33,7 @@ Direct, clear, simple, short. Lead with the answer, then only what the user need
 | Research tools, ideas, covered stories | `tools/research/`, `research/crime/` |
 | What we learned from the competitors and the editing guide | `reference/analysis/` |
 | Worked example (local, not on GitHub) | `scripts/jennifer-kesse.{md,edit.py}` |
+| Time + tokens of each video (per stage, per agent, user wait) | `usage/<slug>.json`, `pipeline.py times <slug>\|all` |
 | Plan, open points / setup of a new PC | `docs/PLAN.md` / `README.md`, `tools/setup.py` |
 
 Python: `.venv-media/Scripts/python` for our tools · `.venv/Scripts/python` for `tools/research/` · `D:/kokoro/venv/Scripts/python` for the voice.
