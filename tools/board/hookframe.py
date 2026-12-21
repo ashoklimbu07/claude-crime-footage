@@ -1,12 +1,12 @@
-"""Case-file hook frame: the real clip as a rounded 1:1 card on a dark case-file background, the title above in typewriter
-type ("AT THE DOOR" on yellow evidence tape), a tag under it, the credit inside the card.
-Used by render.py for CLIPS with frame="casefile" (the hook only). The background is drawn once per clip and cached in memory."""
-import math
+"""Case-file hook frame: the real clip as a rounded 1:1 card with a yellow frame, lying on the video's board.
+The title (typewriter, red line on yellow tape), the tag under the card and the credit inside it are CapCut texts
+(make_draft.py, `hook_texts`), so the user can edit them; `background(..., texts=True)` draws them in for mockups only.
+Used by render.py for CLIPS with frame="casefile" (the hook only)."""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageFont
 
 W, H = 1080, 1920
-SIZE, X, Y, R = 1000, 40, 490, 48                    # the card: 40 px side margins, rounded corners
+SIZE, X, Y, R = 1000, 40, 430, 48                    # the card: 40 px side margins, rounded corners; tag stays above the 400 px bottom zone
 YEL, RED, INK = (245, 197, 24), (227, 33, 28), (21, 18, 14)
 TYPE = "C:/Windows/Fonts/courbd.ttf"
 SANS = "C:/Windows/Fonts/seguibl.ttf"
@@ -24,7 +24,16 @@ def _fit(lines, maxw=980, maxs=120):
     return ImageFont.truetype(TYPE, 40)
 
 
-def background(title, tag="", credit="", board=None):
+def layout(title):
+    """Where the CapCut texts go (px on 1080x1920): title line centres + font px, tag centre, credit left edge + centre."""
+    px = min(_fit(title["lines"], maxw=900).size, 96)
+    n = len(title["lines"])
+    last = Y - 30 - px * 0.6                                 # centre of the last line: its tape box ends ~25 px above the card
+    return dict(title_px=px, lines=[last - (n - 1 - i) * px * 1.35 for i in range(n)],
+                tag_px=38, tag=Y + SIZE + 50, credit_left=X + 30, credit=Y + 42)
+
+
+def background(title, tag="", credit="", board=None, texts=False):
     """RGB uint8 (H, W, 3): everything but the moving picture. title = {"lines": [..], "red": "<line on the tape>"}.
     board = the video's desk texture (RGBA, level 0): the card lies on the same board as the rest of the video, under a lamp."""
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -45,8 +54,8 @@ def background(title, tag="", credit="", board=None):
     g.paste((0, 0, 0), (0, 0), sh.filter(ImageFilter.GaussianBlur(30)))
     d = ImageDraw.Draw(g)
     d.rounded_rectangle([X - 6, Y - 6, X + SIZE + 6, Y + SIZE + 6], R + 6, fill=YEL)
-    lines = title["lines"]
-    f = _fit(lines)
+    lines = title["lines"] if texts else []
+    f = _fit(lines or title["lines"])
     lh = int(f.getmetrics()[0] * 1.02)
     y0 = Y - 30 - len(lines) * lh
     for i, line in enumerate(lines):
@@ -56,7 +65,7 @@ def background(title, tag="", credit="", board=None):
             bb = f.getbbox(line)
             d.rectangle([(W - tw) / 2 - 26, y + bb[1] - 14, (W + tw) / 2 + 26, y + bb[3] + 14], fill=YEL)
         d.text(((W - tw) / 2, y), line, font=f, fill=INK if tape else (255, 255, 255))
-    if tag:
+    if tag and texts:
         ft = ImageFont.truetype(SANS, 38)
         tw = d.textlength(tag, font=ft)
         bx, by = (W - tw) / 2, Y + SIZE + 40

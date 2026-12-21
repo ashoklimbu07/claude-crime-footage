@@ -28,7 +28,7 @@ A phrase spoken twice without `#n` is an error on purpose. `check.py` lists ever
 | Block | Entries |
 |---|---|
 | TITLE | `{"lines": [2 short lines], "red": "the red part", "style": "title_typewriter"}` stays on top the whole video (from the end of the hook card; the card has it drawn in) |
-| CUT_TRANSITIONS | `{time of the cut: "CapCut transition name"}` = another transition on that one cut (names: library/capcut/effects_index.md) |
+| CUT_TRANSITIONS | `{time of the cut: "CapCut transition name"}` = another transition on that one cut (`None` = straight cut, the swoosh sound stays) (names: library/capcut/effects_index.md) |
 | BOARD | desk surface: `"oxblood"` \| `"slate"` \| `"steel"` \| `"cork"` (config `look.boards`); missing = old brown `"walnut"` |
 | END | last moment: `"END +1.2"` = the end of the voice + a moving hold for the question. `END_CARD` is the old two-part format: leave it out |
 | ITEMS | id -> dict(kind, x, y, w, rot, on) in desk units (1080 = one screen width). Kinds + args: top of `tools/board/props.py`. `on` = lands on the desk on that word; without it, it was always there. `video={"in": s, "dur": s, "at": phrase, "hold": True}` = footage plays inside the print |
