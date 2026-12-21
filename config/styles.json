@@ -89,5 +89,56 @@
   "font_file": "C:/Windows/Fonts/courbd.ttf",
   "anim_in": null,
   "anim_out": null
+ },
+ "hook_title": {
+  "size": 20,
+  "color": "#FFFFFF",
+  "highlight_color": "#F5C518",
+  "bold": false,
+  "stroke": "#000000",
+  "stroke_width": 0.06,
+  "x": 0,
+  "y": 0.67,
+  "font_file": "C:/Windows/Fonts/courbd.ttf",
+  "anim_in": null,
+  "anim_out": null
+ },
+ "hook_tape": {
+  "size": 20,
+  "color": "#15120E",
+  "highlight_color": "#F5C518",
+  "bold": false,
+  "stroke": "",
+  "stroke_width": 0.0,
+  "x": 0,
+  "y": 0.56,
+  "font_file": "C:/Windows/Fonts/courbd.ttf",
+  "anim_in": null,
+  "anim_out": null,
+  "bg": "#F5C518",
+  "bg_pad": [
+   0.1,
+   0.05
+  ],
+  "bg_radius": 0.0
+ },
+ "hook_tag": {
+  "size": 6.3,
+  "color": "#15120E",
+  "highlight_color": "#F5C518",
+  "bold": false,
+  "stroke": "",
+  "stroke_width": 0.0,
+  "x": 0,
+  "y": -0.6,
+  "font_file": "C:/Windows/Fonts/seguibl.ttf",
+  "anim_in": null,
+  "anim_out": null,
+  "bg": "#F5C518",
+  "bg_pad": [
+   0.3,
+   0.2
+  ],
+  "bg_radius": 0.5
  }
 }

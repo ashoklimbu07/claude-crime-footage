@@ -419,7 +419,7 @@ def casefile_frames(S, c, n, start=0.0):
     bg, _ = HF.background(e["TITLE"], c.get("tag", ""), board=S.desk[0])
     bg = bg.astype(np.float32)
     m = HF.mask()
-    cr = HF.credit_layer(c.get("credit", ""))
+    cr = None                                            # credit = a CapCut text (make_draft hook_texts), editable
     sw, sh = src_size(c["src"])
     y0, y1 = c.get("y", (0.0, 1.0))
     side = min((y1 - y0) * sh, sw)

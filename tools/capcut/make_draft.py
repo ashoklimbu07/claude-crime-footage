@@ -97,7 +97,11 @@ def draw_text(c):
     st, f, px, rows, wid, lh, box = layout(c)
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    sw = max(2, int(px * st.get("stroke_width", 0.06) * 0.9))
+    sw = max(2, int(px * st.get("stroke_width", 0.06) * 0.9)) if st.get("stroke") else 0
+    if st.get("bg"):                                         # text on a box (hook tape / tag): same box CapCut draws
+        bw, bh = st.get("bg_pad", (0.14, 0.14))
+        d.rounded_rectangle([box[0] - bw * px * 1.6, box[1] - bh * px * 0.4, box[2] + bw * px * 1.6, box[3] + bh * px * 0.4],
+                            int(st.get("bg_radius", 0) * px), fill=st["bg"])
     y = box[1] + lh / 2
     for r, w in zip(rows, wid):
         x, low, col = (box[0] + box[2]) / 2 - w / 2, r.lower(), [st["color"]] * len(r)
@@ -105,7 +109,7 @@ def draw_text(c):
             i = low.find(h.lower())
             if i >= 0:
                 col[i:i + len(h)] = [st.get("highlight_color", "#F5C518")] * len(h)
-        d.text((x, y), r, font=f, fill=st["color"], anchor="lm", stroke_width=sw, stroke_fill=st["stroke"])
+        d.text((x, y), r, font=f, fill=st["color"], anchor="lm", stroke_width=sw, stroke_fill=st.get("stroke") or None)
         i = 0
         while i < len(r):
             j = i
@@ -116,6 +120,35 @@ def draw_text(c):
             i = j
         y += lh
     return im
+
+
+def hook_texts(e, T):
+    """Case-file hook card (CLIPS frame="casefile"): title lines, tag and credit as CapCut texts the user can edit.
+    Positions come from tools/board/hookframe.py, so they sit exactly around the rendered card."""
+    cards = sorted([c for c in e.get("CLIPS", []) if c.get("frame")], key=lambda c: T(c["on"]))
+    if not cards:
+        return []
+    sys.path.insert(0, str(ROOT / "tools" / "board"))
+    import hookframe as HF
+    L, title = HF.layout(e["TITLE"]), e["TITLE"]
+    a, b = round(T(cards[0]["on"]), 3), round(T(cards[-1]["until"]), 3)
+    cy = lambda px: round((H / 2 - px) / (H / 2), 4)
+    out = []
+    for line, y in zip(title["lines"], L["lines"]):
+        out.append(dict(text=line, style="hook_tape" if line == title.get("red") else "hook_title", start=a, dur=round(b - a, 3),
+                        size=round(L["title_px"] / 6, 2), y=cy(y)))
+    if cards[0].get("tag"):
+        out.append(dict(text=cards[0]["tag"], style="hook_tag", start=a, dur=round(b - a, 3), y=cy(L["tag"])))
+    f = ImageFont.truetype(STYLES["credit"]["font_file"], int(STYLES["credit"]["size"] * 6))
+    for c in cards:                                          # credit inside the card, top left
+        if c.get("credit"):
+            ca, cb = round(T(c["on"]), 3), round(T(c["until"]), 3)
+            if out and out[-1]["style"] == "credit" and out[-1]["text"] == c["credit"] and abs(out[-1]["start"] + out[-1]["dur"] - ca) < .1:
+                out[-1]["dur"] = round(cb - out[-1]["start"], 3)
+                continue
+            out.append(dict(text=c["credit"], style="credit", start=ca, dur=round(cb - ca, 3), y=cy(L["credit"]),
+                            x=round((L["credit_left"] + f.getlength(c["credit"]) / 2 - W / 2) / (W / 2), 4)))
+    return out
 
 
 # ------------------------------------------------------------------ sound
@@ -219,7 +252,11 @@ def make_plan(slug):
     for a, c in zip(vclips, vclips[1:]):
         o = own.get(round(c["start"], 3), {})
         name = o.get("transition", None if o.get("item") else X["name"])      # "item" = seamless push: sound only
-        name = cut_tr.get(round(c["start"], 3), name)
+        k = round(c["start"], 3)
+        if k in cut_tr:
+            name = cut_tr[k]
+            if not name:                                     # None = no transition on this cut, the swoosh sound stays
+                cuts.append(c["start"])
         if o.get("item"):
             cuts.append(c["start"])
         if name:
@@ -242,6 +279,7 @@ def make_plan(slug):
                  **{k: x[k] for k in ("x", "y", "size") if k in x})
         c["kf"] = {"scale": [[0, 1.16], [0.10, 1.0]], "alpha": [[0, 0.0], [0.08, 1.0], [max(.1, c["dur"] - .12), 1.0], [c["dur"], 0.0]]}
         texts.append(c)
+    texts += hook_texts(e, T)
     if card:
         texts.append(dict(text=card["text"], style="key", y=0.04, size=26, start=round(story_end + .08, 3), dur=round(card["dur"] - .08, 3),
                           highlight=[card["text"]], kf={"scale": [[0, 1.25], [0.12, 1.0], [card["dur"], 1.06]], "alpha": [[0, 0.0], [0.06, 1.0]]}))

@@ -275,6 +275,10 @@ class Builder:
             mat.update(fonts=[font], font_path=font["path"], font_resource_id=font["resource_id"], font_title=font.get("title", ""))
         else:
             mat.update(fonts=[], font_path=font_file or "", font_resource_id="", font_id="", font_title="none", font_name="")
+        if st.get("bg"):                                     # text on a box (hook tape / tag)
+            bw, bh = st.get("bg_pad", (0.14, 0.14))
+            mat.update(background_color=st["bg"], background_alpha=1.0, background_style=1, background_round_radius=float(st.get("bg_radius", 0)),
+                       background_width=bw, background_height=bh)
         self.d["materials"].setdefault("texts", []).append(mat)
         seg = copy.deepcopy(self.protos["segments"]["text"])
         seg.update(id=new_id(), material_id=mat["id"], source_timerange=None,
