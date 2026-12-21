@@ -1,6 +1,6 @@
 # Crime Footage Agent
 
-AI agents for [Claude Code](https://claude.com/claude-code) that turn a real crime case into an ~80 second vertical TikTok video.
+AI agents for [Claude Code](https://claude.com/claude-code) that turn a real crime case into a 2:00-2:30 vertical TikTok video.
 
 You give an idea (or nothing). You get a **CapCut draft**: real footage, voiceover, transitions and sound, ready for your final touch.
 
@@ -31,6 +31,8 @@ flowchart TD
     H --> I["Render"]
     I --> J["Editor: preview + CapCut draft, QA checks it"]
     J --> K["You: captions, export, post"]
+    K --> L["Analyst: reads your TikTok screenshots"]
+    L -- "feedback for the next video" --> A
 ```
 
 You approve **2 times** per video. The producer checks every step and sends failed work back, up to 3 times.
@@ -44,6 +46,7 @@ You approve **2 times** per video. The producer checks every step and sends fail
 | Editor | Camera moves, cuts, text, sound, CapCut draft |
 | Animator | Makes a small scene, only when footage can't show it |
 | QA | Checks the storyboard and the final video |
+| Analyst | Reads your TikTok screenshots, finds where viewers leave, tells the other agents what to change next time |
 | TikTok caption | Works on its own: writes the post description and 5 hashtags from the script and real search data |
 
 ## What you need
@@ -116,6 +119,7 @@ Open Claude Code in this folder and type:
 | To continue one | `/producer-crime <video name>` |
 | To see progress | `/producer-crime status` |
 | The TikTok description + 5 hashtags | `/caption-tiktok-crime <video name>` |
+| To learn from a posted video | put TikTok screenshots in `insights/`, then `/analyst-crime` |
 
 At each approval, answer "OK" or say what to change. **Close CapCut** before the draft is written. Then open the draft, add captions, export and post.
 
@@ -127,6 +131,7 @@ At each approval, answer "OK" or say what to change. **Close CapCut** before the
 | `agent/` | How each agent works, and the rules learned so far |
 | `config/` | Voice, look, sound and text settings |
 | `tools/` | The Python tools |
+| `insights/` | Your TikTok screenshots, the measured numbers and the feedback. They stay on your PC |
 | `library/` | Sounds and models (only the source list is on GitHub) |
 | `projects/`, `scripts/`, `research/` | Your videos. They stay on your PC |
 

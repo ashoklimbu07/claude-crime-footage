@@ -1,4 +1,4 @@
-# /animate-crime <slug> - the few scenes no camera saw (max 3 per video, 2-5 s each)
+# /animate-crime <slug> - the few scenes no camera saw (max 8 per video, 2-5 s each)
 
 You get from the producer: scene name, seconds, the spoken words over it, what it must show. Tool + helpers: top of `tools/board/scene.py` (Canvas: line, circle, poly, text, person).
 Output: `scripts/<slug>_scenes.py` -> `raw-assets/media/scene_<name>.mp4`, always 1080x1920, 30 fps.
@@ -6,7 +6,7 @@ Output: `scripts/<slug>_scenes.py` -> `raw-assets/media/scene_<name>.mp4`, alway
 ## Look
 Near-black background, off-white thin lines, **yellow = evidence / the phone signal**, **red = danger / the last point**. One idea per scene. Same grain and light as the desk (automatic).
 Good scenes: phone pings moving over a street grid to one last point · a clock or timeline with the missing hours in red · a faceless figure crossing under a street lamp ·
-two outlines compared · a floor plan with a door that opens.
+two outlines compared · a floor plan with a door that opens · his version drawn as a dashed outline, then the evidence drawn over it in yellow · a hand with the phone in it.
 
 ## Motion
 - Something moves in every frame; the main move takes 60-80% of the scene and ends on the spoken key word; then a small settle, never a freeze.

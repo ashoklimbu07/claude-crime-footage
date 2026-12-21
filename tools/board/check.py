@@ -7,14 +7,14 @@ clips that overlap, too many sounds, text on screen too short to read, items nev
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from timing import ROOT, Times, load_edit, norm  # noqa: E402
+from timing import ROOT, Times, load_edit, norm, real_lines, voscript  # noqa: E402
 
 
 def check(slug):
     bad, warn = [], []
     e, T = load_edit(slug), Times(slug)
     flow = json.loads((ROOT / "config" / "flows" / "crime.json").read_text(encoding="utf-8"))
-    items = e["ITEMS"]
+    items, src, rl = e["ITEMS"], voscript.source(slug), real_lines(slug)
 
     def t(x, where):
         try:
@@ -62,9 +62,14 @@ def check(slug):
             bad.append(f"CLIPS[{i}] lasts only {b - a:.1f}s")
         if b - a > 8:
             warn.append(f"CLIPS[{i}] runs {b - a:.1f}s without a change")
+        if src and c["src"] == src["video"] and b - a > flow["source"]["max_clip_s"]:
+            bad.append(f"CLIPS[{i}] shows {b - a:.1f}s of the source video in one go, max {flow['source']['max_clip_s']}s")
         if not c.get("credit"):
             bad.append(f"CLIPS[{i}] has no credit")
         spans.append((a, b, i))
+    for r in rl:
+        if not any(c.get("real") == r["n"] for c in e.get("CLIPS", [])):
+            warn.append(f"REAL line {r['n']} ({r['speaker']}, {r['start']:.1f}s) has no CLIPS real={r['n']}: right for a 911 call over the desk, wrong for a face we can show")
     spans.sort()
     for (a, b, i), (c, d, j) in zip(spans, spans[1:]):
         if c < b - 0.02:

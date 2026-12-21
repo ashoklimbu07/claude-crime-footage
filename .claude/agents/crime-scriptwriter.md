@@ -1,6 +1,6 @@
 ---
 name: crime-scriptwriter
-description: 'Crime flow scriptwriter. Writes one complete ~75-92 s story around the footage we really have (hook, main story with its ending, one open question as CTA), with a sourced facts table and the shot list. No parts. Used by /producer-crime for the script stage.'
+description: 'Crime flow scriptwriter. Writes one complete 2:00-2:30 story: our narrator and short REAL lines (exact timestamps of the source video) take turns, around the footage we really have (hook, main story with its ending, one open question as CTA), with a sourced facts table and the shot list. No parts. Used by /producer-crime for the script stage.'
 model: opus
 effort: high
 tools: Read, Write, Edit, Bash, Glob, Grep, WebSearch, WebFetch

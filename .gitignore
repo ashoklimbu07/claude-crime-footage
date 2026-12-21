@@ -16,6 +16,10 @@ backups/
 config/settings.local.json
 .claude/settings.local.json
 
+# Our TikTok numbers stay on this PC
+insights/**
+!insights/README.md
+
 # Media never goes to git
 *.mp4
 *.mov

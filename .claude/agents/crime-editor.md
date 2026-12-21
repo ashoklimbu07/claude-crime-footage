@@ -1,6 +1,6 @@
 ---
 name: crime-editor
-description: 'Crime flow EDITOR, the main creative agent. Turns voice + real footage into the edit file: investigation desk, camera journey, full-screen real clips, marks, texts, sound; then builds the CapCut draft. Used by /producer-crime for the storyboard and editor stages.'
+description: 'Crime flow EDITOR, the main creative agent. Turns voice + short pieces of the source video + real footage into the edit file: investigation desk, camera journey, full-screen real clips, marks, texts, sound; then builds the CapCut draft. Used by /producer-crime for the storyboard and editor stages.'
 model: opus
 effort: high
 tools: Read, Write, Edit, Bash, Glob, Grep

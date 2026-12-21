@@ -6,7 +6,7 @@
     --force : overwrite agent tracks the user changed (only on the user's word)
 
 Everything comes from the edit file (TITLE, TEXTS, HL, SFX, MUSIC, AUDIO, END_CARD) + work/shots.json + work/words.json.
-Tracks: ai_video (desk shots and real clips, cut by cut) · ai_title · ai_captions · ai_text · ai_credit · ai_voice · ai_music · ai_sfx*
+Tracks: ai_video (desk shots and real clips, cut by cut) · ai_title · ai_captions · ai_text · ai_credit · ai_voice · ai_real (real voices of the source video) · ai_music · ai_sfx*
 The user's own tracks are never touched.
 """
 import argparse, json, math, os, subprocess, sys, time
@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "board")]
 from common import capcut_running, draft_roots, load_json, timeline_files, find_draft   # noqa: E402
-from timing import ROOT, Times, load_edit, norm   # noqa: E402
+from timing import ROOT, Times, load_edit, norm, real_lines   # noqa: E402
 
 FF = str(ROOT / "bin" / "ffmpeg.exe")
 FLOW = load_json(str(ROOT / "config" / "flows" / "crime.json"))
@@ -255,7 +255,13 @@ def make_plan(slug):
     caps = captions(T, e, story_end) if FLOW["look"]["captions"]["enabled"] else []      # off: the user makes the captions by hand
     vm = voice_master(slug, work)
     hits = [T(s["on"]) for s in e.get("SFX", []) if "impact" in s["file"]]
-    bed = music_bed(e, decode(vm), total, hits, work) if e.get("MUSIC") else None
+    real = [dict(src=str(work / r["file"]), start=r["start"], dur=round(r["end"] - r["start"], 3), volume=1.0) for r in real_lines(slug)]
+    talk = decode(vm).copy()                                 # the music also ducks under the real voices
+    for c in real:
+        x, a = decode(c["src"]), int(c["start"] * SR)
+        x = x[:max(0, len(talk) - a)]
+        talk[a:a + len(x)] += x
+    bed = music_bed(e, talk, total, hits, work) if e.get("MUSIC") else None
     vlen = sf.info(str(vm)).duration
     tr = [dict(type="video", name="ai_video", clips=vclips),
           dict(type="text", name="ai_title", clips=[dict(text="\n".join(title["lines"]), style="title", start=0, dur=round(story_end - 1 / FPS, 3), highlight=[title["red"]])]),
@@ -263,6 +269,8 @@ def make_plan(slug):
     tr += [dict(type="text", name=f"ai_text{i or ''}", clips=l) for i, l in enumerate(lanes(sorted(texts, key=lambda c: c["start"])))]
     tr += [dict(type="text", name="ai_credit", clips=credits)] if credits else []
     tr += [dict(type="audio", name="ai_voice", clips=[dict(src=str(vm), start=0, dur=round(min(vlen, total), 3), volume=1.0)])]
+    if real:
+        tr.append(dict(type="audio", name="ai_real", clips=real))
     if bed:
         tr.append(dict(type="audio", name="ai_music", clips=[dict(src=str(bed), start=0, dur=round(total - .01, 3), volume=1.0)]))
     tr += [dict(type="audio", name=f"ai_sfx{i or ''}", clips=l) for i, l in enumerate(lanes(sfx_clips(e, T, total, cuts)))]

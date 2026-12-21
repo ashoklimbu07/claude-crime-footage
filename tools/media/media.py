@@ -1,7 +1,7 @@
 """Footage tool: get real material into a project, with its source on record. Nothing enters a video without a media.json row.
 
     PY=.venv-media/Scripts/python
-    $PY tools/media/media.py add <slug> <url|file> --as name.ext --what "..." --credit "..." --risk low|medium|high [--people "A; B"] [--note ".."]
+    $PY tools/media/media.py add <slug> <url|file> --as name.ext --what "..." --credit "..." --risk low|medium|high [--people "A; B"] [--note ".."] [--minors blurred]
          image/pdf link or local file -> copied; video page (YouTube, police site ...) -> silent video; --from 12 --to 30 = only those seconds
          --audio = the sound only (real 911 / court audio from an official release, never news)
     $PY tools/media/media.py look <slug> clip.mp4 [--n 24] [--from s --to s]   contact sheet with timecodes -> work/look_<clip>.jpg
@@ -84,7 +84,8 @@ def add(a):
         except Exception:
             out.unlink()
             sys.exit("not an image (a web page or a block page came back)")
-    put(a.slug, dict(file=a.name, **describe(out), what=a.what, source=a.url or a.src, credit=a.credit, risk=a.risk, people=a.people, note=a.note))
+    put(a.slug, dict(file=a.name, **describe(out), what=a.what, source=a.url or a.src, credit=a.credit, risk=a.risk, people=a.people, note=a.note,
+                     **({"minors": a.minors} if a.minors else {})))
 
 
 def look(a):
@@ -166,16 +167,21 @@ def check(slug):
             bad.append(f"{n}: no credit")
         if r.get("risk") not in RISK:
             bad.append(f"{n}: risk must be low|medium|high")
-        if any(w in f"{r.get('what', '')} {r.get('people', '')}".lower() for w in ("minor", "child", "toddler", "infant", "body of", "corpse", "autopsy")):
-            bad.append(f"{n}: looks like a minor or a body - not allowed on screen")
+        about = f"{r.get('what', '')} {r.get('people', '')}".lower()
+        if any(w in about for w in ("body of", "corpse", "autopsy")):
+            bad.append(f"{n}: looks like a body - not allowed on screen")
+        if any(w in about for w in ("minor", "child", "toddler", "infant", "daughter", "little girl", "little boy")) and r.get("minors") != "blurred":
+            bad.append(f"{n}: a minor is only allowed with the face blurred: look at it, then `--minors blurred` (source.py blur makes one)")
         if r.get("size") and r["kind"] in ("image", "video") and min(map(int, r["size"].split("x"))) < 240:
             warn.append(f"{n}: only {r['size']} - use it small (a print), never full screen")
         if r.get("risk") == "high":
             warn.append(f"{n}: HIGH risk ({r['credit']}) - last resort, under 3 s, or replace it")
     used = [r for r in rows if r["file"].split(".")[-1] != "pdf" and "map" not in r["what"][:4] and r["source"] != "own animation"]
-    if len(used) < flow["min_real_items"]:
-        bad.append(f"only {len(used)} real items, need {flow['min_real_items']}")
-    if not any(r["kind"] == "video" for r in rows):
+    own = (ROOT / "projects" / slug / "source" / "source.json").exists()      # the user's source video carries the edit: only the gaps are searched
+    need = flow["min_real_items_with_source" if own else "min_real_items"]
+    if len(used) < need:
+        bad.append(f"only {len(used)} real items, need {need}")
+    if not own and not any(r["kind"] == "video" for r in rows):
         warn.append("no video at all: the story must then hang on one striking photo")
     disk = {p.name for p in mdir(slug).iterdir()} - {"media.json"} - {r["file"] for r in rows}
     bad += [f"{n}: on disk but not in media.json (add its source or delete it)" for n in sorted(disk)]
@@ -203,6 +209,7 @@ def main():
         if n == "add":
             p.add_argument("--url"); p.add_argument("--credit", required=True); p.add_argument("--risk", choices=RISK, required=True)
             p.add_argument("--people", default=""); p.add_argument("--note", default=""); p.add_argument("--audio", action="store_true")
+            p.add_argument("--minors", choices=["blurred"])
         if n == "look":
             p.add_argument("--n", type=int, default=24)
         if n == "map":

@@ -3,6 +3,14 @@
 Tool: `tools/media/media.py` (usage at the top of the file). Output: `projects/<slug>/raw-assets/media/` + `media.json` + `work/media_sheet.jpg`.
 Input: the Pick in `research/crime/ideas-*.md` and the dossier.
 
+## With a source video (`projects/<slug>/source/`): only fill the gaps, max ~12 tool calls
+The source video is the footage. Do NOT look for other clips of the same event. Read `research/crime/angle-<slug>.md`, then get only what the angle needs and the source does not have, 3-6 items:
+- a good portrait of each named adult · 1-2 news headlines or court pages that prove a key fact (as PNG, contact blocks cropped out) · a map of each place (`media.py map`) · the outcome (verdict, appeal).
+- stills we need as prints on the desk: `$PY tools/media/source.py frame <slug> 11:55 --as gun.png --what ".."` (no burned-in caption, no blood).
+- check the "Best moments" rows on a dense look (`source.py look <slug> --from .. --to .. --n 24`): x of the subject for the 9:16 crop, captions or logos in the crop, sharp or soft. Correct the rows in the angle file.
+- **Children**: allowed only when every face is fully blurred in EVERY frame of that piece. Any open face: `source.py blur`, look at the result, or drop the piece. Files with a child: `--minors blurred`.
+Then go to Finish. The rest of this file is for videos without a source video.
+
 ## Find, in this order (config `footage.source_order`)
 1. Police / sheriff / FBI / state police releases: press pages, their own YouTube or X, wanted and missing posters (PDF pages are strong visuals).
 2. Court records: filings, exhibits, trial photos. 3. Federal public domain: USGS maps/aerials (`media.py map`), NASA, FBI.
@@ -23,7 +31,7 @@ which part of the frame matters (x 0..1) because we crop 4:3 and 16:9 to 9:16. B
 **Hook first:** name the 2-3 stretches where something really MOVES (dense look: `--from a --to b --n 48`), with seconds. A case with only stills needs a second moving source.
 
 ## Never
-A minor (also in the background of a family photo: crop them out) · a body, injury, blood, a weapon being used · autopsy or crime-scene photos with the victim ·
+A minor with an open face (also in the background of a family photo: crop or blur them) · a body, injury, blood, a weapon being used · autopsy or crime-scene photos with the victim ·
 private social media of people who are not the victim · AI-made or "enhanced" pictures of people · a recreation as if it were real · a file without a URL.
 A site that blocks downloads: use another source, never work around a login or paywall.
 

@@ -8,7 +8,8 @@
   "VANISHED"
  ],
  "voice": {
-  "narrator": "am_fenrir",
+  "_help": "USER 2026-12-21: default narrator = af_bella (sample 12), the slower of two paces the user heard (not 1.18). pace = speed of the first 3 narrator lines / the story / the closing question",
+  "narrator": "af_bella",
   "speed": 0.95,
   "fx": "storyteller",
   "gap": 0.2,
@@ -20,19 +21,44 @@
     "fx": "storyteller"
    },
    "female": {
-    "voice": "af_heart",
-    "speed": 0.95,
-    "fx": "storyteller"
+    "voice": "af_bella",
+    "speed": 1.08,
+    "fx": "storyteller",
+    "gap": 0.16,
+    "para_gap": 0.32,
+    "pace": {
+     "hook": 1.13,
+     "story": 1.08,
+     "question": 1.0
+    },
+    "words_per_s": 2.92
    }
   },
-  "default_preset": "male"
+  "default_preset": "female"
  },
  "voice_seconds": [
+  119,
+  148
+ ],
+ "voice_seconds_old": [
   65,
   95
  ],
+ "_voice_seconds_help": "USER 2026-12-21: every video is 2:00-2:30, narrator + real voices together. voice_seconds_old = scripts the user approved before that",
+ "source": {
+  "_help": "USER 2026-12-21: the user hands over one long source video + .srt; only very short pieces of it, our own voice, angle and edit carry the video",
+  "max_clip_s": 6,
+  "real_lines": [
+   5,
+   12
+  ],
+  "real_total_s": [
+   15,
+   45
+  ]
+ },
  "script": {
-  "style": "chilling.storiesss: date + age + name + what + where, then 'But a camera...', rewind, time order, a turn every ~10 s, the real ending, then one open question. USER 2026-12-20: one complete video, no parts; the question never asks for comments",
+  "style": "chilling.storiesss: date + age + name + what + where, then 'But a camera...', rewind, time order, a turn every ~10 s, the real ending, then one open question. With a source video: our angle, narrator lines and short REAL lines take turns. USER 2026-12-20: one complete video, no parts; the question never asks for comments",
   "parts": 1,
   "banned": [
    "follow for",
@@ -65,7 +91,7 @@
   "evidence": "#F5C518",
   "danger": "#E3211C",
   "ink": "#15120E",
-  "max_board_hold_s": 6,
+  "max_board_hold_s": 4,
   "captions": {
    "max_words": 4,
    "max_chars": 20,
@@ -88,8 +114,8 @@
   "sfx_level": 0.6,
   "music_under_voice_db": -20,
   "music_gap_db": 5,
-  "max_sfx": 18,
-  "max_repeat": 3
+  "max_sfx": 26,
+  "max_repeat": 4
  },
  "score": {
   "min_pick": 80,
@@ -121,6 +147,7 @@
    "news clip, short, last resort"
   ],
   "min_real_items": 5,
+  "min_real_items_with_source": 3,
   "risk_labels": {
    "low": "US federal / official release",
    "medium": "family photo, re-upload of a police release",

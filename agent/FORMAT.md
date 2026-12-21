@@ -8,14 +8,16 @@ Flow: crime
 Series: CAUGHT ON CAMERA          (one of config series)
 Caption: one hook line + full name + city + 4-6 hashtags
 ## Voices
-narrator: male
+narrator: female                  (= Bella, the default; the pace is set in config/flows/crime.json)
 ## Voiceover
 Only spoken words. Blank line = longer pause. No headings, no dashes.
+[REAL 11:03.2-11:05.9 Tyler] "exact words"     (own line: this piece of the source video plays with its own sound, our narrator is silent)
 Hook -> main story with its ending -> last paragraph = one open question (the CTA).
 ## Facts (claim -> source)
 | Claim | Source |                (every claim in the voiceover, with its URL)
 ## Shots                          (written AFTER the footage: line -> media file -> REAL / DESK / SCENE)
-## Notes                          (what we leave out and why; wording limits; 2 runner-up questions; tip line if the case is open)
+## Notes                          (what we leave out and why; wording limits; 2 runner-up questions; tip line if the case is open;
+                                   one line per feedback row: `F1 done: ..` / `F1 skipped: ..`)
 ```
 One file = the whole story. No part 2 (`*-part2.md` files are from the old two-part format).
 
@@ -31,11 +33,15 @@ A phrase spoken twice without `#n` is an error on purpose. `check.py` lists ever
 | MARKS | dict(item, kind=circle/highlight/line/route/paws/sketch/text, on, dur, ...) with u,v = 0..1 of the item |
 | PINS, STRINGS | dict(item, at=[u,v], on) · dict(a=[item,[u,v]], b=[item,[u,v]], on, dur) |
 | CAMERA | dict(on, item, at=[u,v], fit= item width / screen width, pitch, roll, dur, lead, push, hero=[...]) in time order |
+| CLIPS, real voice | dict(real=2, x=.58) = the 2nd REAL line of the script, picture and voice in sync: `on`, `until`, `in` and `credit` come by themselves. `pad=[.2, .3]` = more picture before / after. `src="walk_blur.mp4"` = a piece made with `source.py blur`, still in sync. The sound is added automatically (track `ai_real`), never list it in AUDIO |
+| CLIPS, silent source | dict(src="SOURCE", **{"in": 125.4}, on=, until=, x=) = silent picture of the source video at that second. Items too: kind print + src="SOURCE" + video={..}. A still: `source.py frame` |
 | CLIPS | full-screen real footage: dict(src, item, on, until, x= crop centre 0..1, y=[top, bottom], in=seconds or "sync", speed, credit, transition). With `item`, the camera pushes into that print and it becomes the clip. `name` labels the shot |
 | TEXTS | dict(text, style=stamp/name/key, on, until, hl) few words, shown once |
 | HL | only used if captions are ever switched on again (config `look.captions.enabled`, off: the user adds captions by hand) |
 | SFX, MUSIC | the swoosh on each cut is automatic, never list it here · dict(file= path under library/sfx/, on, vol, dur) · dict(file, start) |
 | AUDIO | real 911/court moments: dict(src= file in raw-assets/media, on, in, dur, vol) |
+
+The docstring at the top also answers the editor rows of `insights/FEEDBACK.md`: `F2 done: ..` / `F2 skipped: ..`.
 
 ## 3. scripts/<slug>_scenes.py (only if the animator was needed) -> see top of `tools/board/scene.py`
 
@@ -53,3 +59,19 @@ Status: <convicted / charged / unsolved + the words we may use>
 Anchor clip: <what it shows> <URL>
 Search keywords: ...
 ```
+
+## 5b. research/crime/angle-<slug>.md (instead of 5, when the user gave a source video)
+```
+Source video: <URL>
+Victim adult: yes
+Status: <convicted / charged + the words we may use>
+Search keywords: ...
+## What the video misses      facts it leaves out, rushes or gets wrong, each with our source
+## What the comments say      | likes | what they say | how we use it |     (opinions, never facts)
+## Angles                     3x `### A: <name>`: the idea in 2 lines, the 5-7 moments, why people stay, risk
+Angle: A                      (the one we take, and why in one line)
+## Best moments               12-20 rows: | 11:03.2-11:05.9 | who | exact words or what is seen | for which angle | logo / caption / blurred child / x of the subject |
+## Facts                      | Claim | Source |     6+ rows, 2+ sites besides the source video; what differs from the video is marked DIFFERS
+```
+
+## 6. insights/FEEDBACK.md (what our own results taught us) and insights/<slug>/data.json: written by crime-analyst, format in `agent/skills/analyst-crime.md`

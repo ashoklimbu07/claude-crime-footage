@@ -9,13 +9,16 @@
     $PY tools/producer/pipeline.py waive <slug> <stage> "<the user's words>"                ONLY when the user said to skip it
     $PY tools/producer/pipeline.py log <slug> "msg"   ·   list
 
+With a source video (projects/<slug>/source/, tools/media/source.py init) research = the angle file research/crime/angle-<slug>.md.
 Stages: research, footage, script, approve_script, voice, storyboard, approve_storyboard, render, editor.
 Approvals hold a hash: a changed script, or changed pictures in the edit file, voids them (sound tweaks do not).
+Feedback from real TikTok results (insights/FEEDBACK.md): script and storyboard fail until each row that is older than the script's OK is answered.
 """
 import hashlib, json, re, subprocess, sys, time, wave
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "tools" / "board"), str(ROOT / "tools" / "media"), str(ROOT / "tools" / "capcut")]
+sys.path[:0] = [str(ROOT / "tools" / "board"), str(ROOT / "tools" / "media"), str(ROOT / "tools" / "capcut"), str(ROOT / "tools" / "insights"), str(ROOT / "tools" / "voice")]
+import voscript   # noqa: E402
 FLOW = json.loads((ROOT / "config" / "flows" / "crime.json").read_text(encoding="utf-8"))
 STAGES = ["research", "footage", "script", "approve_script", "voice", "storyboard", "approve_storyboard", "render", "editor"]
 WHO = {"research": "agent crime-researcher", "footage": "agent crime-footage", "script": "agent crime-scriptwriter",
@@ -71,8 +74,68 @@ def size(p):
     return (s.get("width"), s.get("height")), float(d.get("format", {}).get("duration") or 0)
 
 
+def feedback(slug, who, text):
+    """Rows of insights/FEEDBACK.md this video has not answered. Feedback newer than the script's OK is for the next video."""
+    import insights
+    s = state(slug)
+    ok = s["approvals"].get("script") or s["waived"].get("approve_script") or {}
+    return insights.unanswered(who, text, ok.get("at"))
+
+
+def news():
+    import insights
+    n = len(insights.pending())
+    if n:
+        print(f"INSIGHTS: {n} new TikTok screenshot(s) in insights/ -> agent crime-analyst first, if the script of this video is not written yet")
+
+
 # ---------------------------------------------------------------- checks: each returns (fails, warnings)
+def vrange(slug):
+    """Length of the voice. Scripts the user approved before 2026-12-21 18:00 keep the old short length."""
+    s = state(slug)
+    at = (s["approvals"].get("script") or s["waived"].get("approve_script") or {}).get("at", "9")
+    return FLOW["voice_seconds_old" if at < "2026-12-21 18:00" else "voice_seconds"]
+
+
+def wps(script):
+    """Words per second of the script's narrator, pauses included (measured, config voice.presets.*.words_per_s)."""
+    V, m = FLOW["voice"], re.search(r"^narrator: *(\w+)", section(script, "Voices"), re.M)
+    return V["presets"].get(m[1].lower() if m else V["default_preset"], {}).get("words_per_s", 2.95)
+
+
+def sites(t):
+    return {re.sub(r"^www\.", "", u) for u in re.findall(r"https?://([^/\s)|]+)", t)}
+
+
+def c_angle(slug):
+    f = ROOT / "research" / "crime" / f"angle-{slug}.md"
+    t, bad = rd(f), []
+    if not t:
+        return [f"missing research/crime/angle-{slug}.md (the user gave a source video: facts, what it misses, angles)"], []
+    for k in ("Source video:", "Victim adult: yes", "Status:", "Search keywords:", "Angle:"):
+        if k not in t:
+            bad.append(f"{f.name}: missing '{k}'")
+    for h in ("What the video misses", "What the comments say", "Angles", "Best moments", "Facts"):
+        if not section(t, h):
+            bad.append(f"{f.name}: missing or empty '## {h}'")
+    if len(re.findall(r"^### ", section(t, "Angles"), re.M)) < 3:
+        bad.append("## Angles needs 3 angles, each under its own ###")
+    if len(re.findall(rf"{voscript.TIME}\s*-\s*{voscript.TIME}", section(t, "Best moments"))) < 12:
+        bad.append("## Best moments needs 12+ rows with in-out times")
+    fx = section(t, "Facts")
+    own = voscript.source(slug)
+    dom = sites(fx) - sites(own["url"] if own else "")
+    if len([l for l in fx.splitlines() if l.startswith("|") and "http" in l]) < 6 or len(dom) < 2:
+        bad.append(f"## Facts needs 6+ rows with a URL, from 2+ sites besides the source video (now {len(dom)})")
+    return bad, ["already in covered.md"] if slug in rd(ROOT / "research" / "crime" / "covered.md") else []
+
+
 def c_research(slug):
+    if (pdir(slug) / "source").exists():
+        import source
+        bad, warn = source.check(slug)
+        b, w = c_angle(slug)
+        return bad + b, warn + w
     for f in sorted((ROOT / "research" / "crime").glob("ideas-*.md"), reverse=True):
         t = rd(f)
         if re.search(rf"^Pick: *{re.escape(slug)} *$", t, re.M):
@@ -112,6 +175,30 @@ def c_footage(slug):
     return bad, warn
 
 
+def c_real(real, own):
+    """REAL lines: short, few, and really said at those seconds of the source video."""
+    if not own:
+        return ["the script has REAL lines but no source video"] if real else []
+    bad, S, cs = [], FLOW["source"], voscript.cues(own["srt"])
+    (lo, hi), (a, b) = S["real_lines"], S["real_total_s"]
+    if not lo <= len(real) <= hi:
+        bad.append(f"{len(real)} REAL lines, want {lo}-{hi}")
+    tot = sum(r["out"] - r["in"] for r in real)
+    if not a <= tot <= b:
+        bad.append(f"real voices {tot:.0f}s in total, want {a}-{b}s")
+    for r in real:
+        at, d = f"REAL {voscript.clock(r['in'])}-{voscript.clock(r['out'])} {r['who']}", r["out"] - r["in"]
+        if not .8 <= d <= S["max_clip_s"]:
+            bad.append(f"{at}: {d:.1f}s, want 0.8-{S['max_clip_s']}s")
+        if r["out"] > own["seconds"]:
+            bad.append(f"{at}: after the end of the source video")
+        if not r["text"]:
+            bad.append(f"{at}: write the exact words in quotes")
+        elif voscript.quote_match(cs, r) < .6:
+            bad.append(f"{at}: the .srt does not have these words there: '{r['text'][:50]}'")
+    return bad
+
+
 def c_script(slug):
     f = ROOT / "scripts" / f"{slug}.md"
     t = rd(f)
@@ -124,11 +211,20 @@ def c_script(slug):
             bad.append(f"missing '{k}'")
     if not vo or not facts:
         return bad + ["needs ## Voiceover and ## Facts"], []
+    full, own = vo, voscript.source(slug)
+    try:
+        vo, real = voscript.narration(full), voscript.real_lines(full)      # the text rules below are for our narrator only
+    except SystemExit as err:
+        return bad + [str(err)], []
+    if not vo:
+        return bad + ["the narrator says nothing"], []
+    bad, warn = [*bad, *c_real(real, own)], []
     n = len(vo.split())
-    lo, hi = FLOW["voice_seconds"]
-    est = n / 2.95
+    lo, hi = vrange(slug)
+    rs = sum(r["out"] - r["in"] for r in real)
+    est = n / wps(t) + rs + .25 * len(real)
     if not lo <= est <= hi:
-        bad.append(f"{n} words = about {est:.0f}s, target {lo}-{hi}s")
+        bad.append(f"{n} narrator words + {rs:.0f}s real voices = about {est:.0f}s, target {lo}-{hi}s")
     low = vo.lower()
     for b in FLOW["script"]["banned"] + ["according to reports", "reports say", "sources say", "blood", "gore", "corpse", "stabbed to", "dismember"]:
         if b in low:
@@ -161,12 +257,15 @@ def c_script(slug):
                 bad.append(f"the closing question can be answered with yes or no: {q}")
             if not 5 <= len(q.split()) <= 18:
                 warn.append(f"closing question has {len(q.split())} words, want 6-16")
+            if voscript.parse(full)[-1][-1][0] == "real":
+                bad.append("the video ends on a REAL line: the closing question must be last")
             if len(re.split(r"\n\s*\n", vo.strip())[-1].split()) > len(q.split()):
                 warn.append("the closing question should be its own last paragraph")
         if vo.count("?") > 1:
             warn.append("more than one question: keep only the closing one")
     if re.search(r"\b(accused|charged|suspect)\b", low) and not re.search(r"police say|prosecutors say|allegedly|accused of|convicted|pleaded", low):
         bad.append("an accusation without 'police say / accused of / allegedly'")
+    bad += [f"## Notes: {x}" for x in feedback(slug, "script", section(t, "Notes"))]
     return bad, warn
 
 
@@ -189,13 +288,13 @@ def c_voice(slug):
     bad = []
     with wave.open(str(w)) as f:
         d = f.getnframes() / f.getframerate()
-    lo, hi = FLOW["voice_seconds"]
+    lo, hi = vrange(slug)
     if not lo <= d <= hi:
         bad.append(f"voice is {d:.1f}s, target {lo}-{hi}s: the scriptwriter trims or extends")
     if ws.stat().st_mtime < w.stat().st_mtime - 1:
         bad.append("words.json is older than the voice: run tools/voice/words.py")
     said = words(" ".join(x["w"] for x in js(ws)))
-    want = words(section(rd(ROOT / "scripts" / f"{slug}.md"), "Voiceover"))
+    want = voscript.all_words(section(rd(ROOT / "scripts" / f"{slug}.md"), "Voiceover"))
     if said != want:
         bad.append("the voice does not match the script any more: make the voice again")
     return bad, []
@@ -220,6 +319,8 @@ def c_storyboard(slug):
     import media
     known = {r["file"] for r in media.load(slug)}
     used = {Path(d["src"]).name for d in list(e["ITEMS"].values()) + e.get("CLIPS", []) + [p for c in e.get("CLIPS", []) for p in c.get("panels", [])] if d.get("src")}
+    own = voscript.source(slug)
+    used -= {Path(own["video"]).name} if own else set()      # its source and credit are in source.json
     bad += [f"{n} is used but has no media.json row" for n in sorted(used - known)]
     if not e.get("CLIPS"):
         warn.append("no full-screen real clip")
@@ -227,6 +328,7 @@ def c_storyboard(slug):
         bad.append("the first full-screen real clip comes after 9 s: the strongest real clip opens the video")
     if not e.get("TITLE"):
         bad.append("no TITLE")
+    bad += [f"comment at the top of the edit file: {x}" for x in feedback(slug, "editor", rd(f))]
     if e.get("END_CARD") and not slug.endswith("-part2") and not (ROOT / "scripts" / f"{slug}-part2.md").exists():
         bad.append("END_CARD: one video tells the whole story, end on the picture of the closing question")
     return bad, warn
@@ -317,6 +419,7 @@ def main():
         s = state(slug)
         save(slug, s)
         print(f"project {slug} ready | {nxt(slug)}")
+        news()
     elif cmd == "status":
         for s in STAGES:
             r, bad, warn = run(slug, s)
@@ -326,6 +429,7 @@ def main():
                 break
         else:
             print("DONE: every stage passes")
+        news()
     elif cmd in ("check", "verify"):
         stages, note = a[2:], ""
         if "-m" in stages:
